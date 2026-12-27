@@ -192,8 +192,8 @@ footer { text-align:center; font-size:12px; color:var(--soft); padding:20px; }
     <h3 id="daySummary"></h3>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Patente</th><th>Llaves físicas</th><th>Unidad para taller</th><th>Observaciones</th><th>Última actualización</th></tr></thead>
-        <tbody id="historyTable"><tr><td colspan="5" class="empty">Cargando...</td></tr></tbody>
+        <thead><tr><th>Patente</th><th>Llaves físicas</th><th>Unidad para taller</th><th>Observaciones</th><th>Última actualización</th><th>Acciones</th></tr></thead>
+        <tbody id="historyTable"><tr><td colspan="6" class="empty">Cargando...</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -213,28 +213,18 @@ footer { text-align:center; font-size:12px; color:var(--soft); padding:20px; }
 <footer>SIXT · CONTROL INTERNO DE INVENTARIO DE FLOTA</footer>
 
 <script type="module">
-// VISTA PREVIA: base de datos simulada en memoria
-const store = new Map();
-let listener = () => {};
-const emit = () => listener({ docs: [...store].map(([id, v]) => ({ id, data: () => v })) });
-const initializeApp = () => ({}), getFirestore = () => ({}), collection = () => ({});
-const doc = (db, col, id) => id;
-const serverTimestamp = () => new Date();
-const deleteDoc = async id => { store.delete(id); emit(); };
-const writeBatch = () => { const ops = []; return {
-  set: (id, v) => ops.push(() => store.set(id, v)),
-  delete: id => ops.push(() => store.delete(id)),
-  commit: async () => { ops.forEach(f => f()); emit(); }
-}; };
-const onSnapshot = (c, ok) => { listener = ok; setTimeout(emit, 100); };
-[[0,"ABCD12","Sí","No",""],[0,"FGHJ34","No","Sí","Rayón en puerta derecha"],[1,"ABCD12","Sí","No",""],[1,"KLMN56","Sí","Sí","Cambio de neumático"]]
-.forEach(([ago, plate, keys, workshop, observations]) => {
-  const d = new Date(); d.setDate(d.getDate() - ago);
-  const date = d.toLocaleDateString("en-CA");
-  store.set(date + "_" + plate, { date, plate, keys, workshop, observations, updatedAt: d });
-});
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, setDoc, deleteDoc, writeBatch, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const firebaseConfig = {};
+const firebaseConfig = {
+  apiKey: "AIzaSyAjILgt2XvAHinza85kWq_gvo2kcGl5S_c",
+  authDomain: "inventario-tattersall.firebaseapp.com",
+  projectId: "inventario-tattersall",
+  storageBucket: "inventario-tattersall.firebasestorage.app",
+  messagingSenderId: "211962765873",
+  appId: "1:211962765873:web:a841a6dc25d808981deb10",
+  measurementId: "G-5VY6BM7PKF"
+};
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
@@ -382,9 +372,9 @@ function resetForm() {
 $("cancelEdit").addEventListener("click", resetForm);
 
 async function removeVehicle(id) {
-  const vehicle = vehicles.find(v => v.id === id);
+  const vehicle = records.find(v => v.id === id);
   if (!vehicle) return;
-  if (!confirm(`¿Estás seguro de eliminar la unidad ${vehicle.plate || id} del inventario de hoy?`)) return;
+  if (!confirm(`¿Estás seguro de eliminar la unidad ${vehicle.plate || id} del inventario del ${showDay(vehicle.date)}? No se puede deshacer.`)) return;
   try {
     await deleteDoc(doc(db, "vehicles", id));
     if (editingId === id) resetForm();
@@ -448,9 +438,14 @@ function renderHistory() {
       <td>${pill(v.workshop)}</td>
       <td>${esc(v.observations || "—")}</td>
       <td>${esc(formatDate(v.updatedAt || v.updatedAtLocal))}</td>
-    </tr>`).join("") || `<tr><td colspan="5" class="empty">No hay inventario guardado en esta fecha.</td></tr>`;
+      <td><button type="button" class="small danger" data-delete="${esc(v.id)}">Eliminar</button></td>
+    </tr>`).join("") || `<tr><td colspan="6" class="empty">No hay inventario guardado en esta fecha.</td></tr>`;
 }
 $("historyDate").addEventListener("change", renderHistory);
+$("historyTable").addEventListener("click", event => {
+  const button = event.target.closest("[data-delete]");
+  if (button) removeVehicle(button.dataset.delete);
+});
 $("dayList").addEventListener("click", event => {
   const button = event.target.closest("[data-day]");
   if (!button) return;
@@ -509,9 +504,9 @@ onSnapshot(vehiclesCol, snap => {
     r.date = r.date || (dateValue(r.updatedAtLocal) ? dateKey(r.updatedAtLocal) : currentDay);
     return r;
   });
-  if (!firebaseReady) notify("Vista previa: nada de lo que hagas aquí se guarda.", "success");
+  if (!firebaseReady) notify("Conectado. Los cambios se sincronizan entre dispositivos.", "success");
   firebaseReady = true;
-  setStatus("VISTA PREVIA · DATOS DE EJEMPLO", "online");
+  setStatus("FIREBASE · EN LÍNEA", "online");
   refresh();
 }, error => setError(error));
 
@@ -519,4 +514,3 @@ setStatus("FIREBASE · CONECTANDO");
 </script>
 </body>
 </html>
-
