@@ -1,10 +1,278 @@
-<script type="module">
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-import {
-  getFirestore, collection, doc, setDoc, deleteDoc, addDoc,
-  onSnapshot, query, orderBy
-} from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIXT | Inventario de Flota</title>
+<style>
+:root {
+  --navy:#111827; --orange:#f5a623; --bg:#f3f5f8;
+  --line:#e1e6ed; --muted:#687386; --green:#16845b;
+  --red:#c43d4b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#172033;font:14px Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{border:0;border-radius:8px;padding:10px 13px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:var(--orange);color:#172033}
+.dark{background:var(--navy);color:white}
+.light{background:#edf1f6;color:var(--navy)}
+.danger{background:#fff0f1;color:var(--red)}
+header{background:var(--navy);color:white;padding:17px 25px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px;border-right:2px solid var(--orange);padding-right:14px}
+.brand{display:flex;align-items:center;gap:14px}
+.brand small{display:block;color:#c6cfda;margin-top:4px}
+main{max-width:1400px;margin:auto;padding:23px}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:18px}
+.heading h1{margin:0;font-size:25px}
+.heading p,.muted,.note{color:var(--muted)}
+.heading p{margin:6px 0}
+.actions,.tabs,.filters,.form-actions{display:flex;gap:8px;flex-wrap:wrap}
+.alert{background:#fff5df;color:#785000;border-radius:9px;padding:12px;margin-bottom:16px;line-height:1.5;font-size:12px}
+.alert.error{background:#fff0f1;color:#a32130}
+.alert.success{background:#e8f6ef;color:#126a49}
+.tabs{margin-bottom:17px}
+.tab{background:#e8edf3;color:#435064}
+.tab.active{background:var(--navy);color:white}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:17px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 6px 22px #17203309}
+.stat{padding:16px}
+.stat span{font-size:12px;color:var(--muted)}
+.stat strong{display:block;font-size:27px;margin-top:7px}
+.panel{padding:18px;margin-bottom:16px}
+.panel h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;font-weight:bold;color:#4c586b}
+.field input,.field select,.field textarea,.filters input,.filters select{border:1px solid #d7dee8;border-radius:8px;padding:10px;background:white;color:#172033;min-width:0}
+.field textarea{min-height:95px;resize:vertical}
+.radios{display:flex;gap:16px;padding:8px 0}
+.radios label{font-weight:normal;font-size:14px}
+.filters{margin-bottom:12px;align-items:center}
+.filters input{flex:1;min-width:190px}
+.filters select{min-width:140px}
+.tablewrap{overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:740px}
+th,td{padding:11px 9px;text-align:left;border-bottom:1px solid var(--line);font-size:12px;vertical-align:top}
+th{font-size:10px;text-transform:uppercase;color:#667286;background:#f8fafc}
+.pill{display:inline-block;border-radius:30px;padding:5px 9px;font-size:11px;font-weight:bold}
+.yes{background:#e8f6ef;color:var(--green)}
+.no{background:#fff0f1;color:var(--red)}
+.pending{background:#fff5df;color:#956000}
+.rowactions{display:flex;gap:5px;white-space:nowrap}
+.small{font-size:11px;padding:7px 9px}
+.empty{text-align:center;padding:30px;color:var(--muted)}
+.hidden{display:none!important}
+.note{font-size:12px;line-height:1.5}
+.timeline{border-left:2px solid var(--orange);margin:8px 0 0 7px;padding-left:17px}
+.event{position:relative;padding:0 0 17px}
+.event:before{content:"";position:absolute;left:-23px;top:2px;width:9px;height:9px;border-radius:50%;background:var(--orange);border:2px solid white;box-shadow:0 0 0 1px var(--orange)}
+.event p{white-space:pre-wrap;margin:5px 0}
+.event small{color:var(--muted)}
+.modalbg{position:fixed;inset:0;background:#11182799;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal{background:white;border-radius:13px;padding:20px;max-width:650px;width:100%;max-height:90vh;overflow:auto}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.modalhead h2{margin:0}
+.footer{text-align:center;color:#7b8492;font-size:11px;padding:12px}
+.day-card{border:1px solid var(--line);border-radius:11px;margin-bottom:14px;overflow:hidden;background:#fff}
+.day-head{background:#f8fafc;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);cursor:pointer}
+.day-head:hover{background:#f1f5f9}
+.day-title{display:flex;align-items:center;gap:10px;font-weight:bold;color:var(--navy)}
+.day-badges{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.day-body{padding:0}
+.day-body table{min-width:680px}
+.view-toggle{display:inline-flex;border:1px solid #d7dee8;border-radius:8px;overflow:hidden;margin-bottom:12px}
+.view-toggle button{border-radius:0;padding:8px 12px;font-size:12px;background:white;color:#435064}
+.view-toggle button.active{background:var(--navy);color:white}
+@media(max-width:800px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .grid{grid-template-columns:repeat(2,1fr)}
+ main{padding:14px}
+ .heading{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:520px){
+ .grid{grid-template-columns:1fr}
+ .logo{font-size:21px}
+ header{padding:13px}
+}
+</style>
+</head>
+<body>
 
+<header>
+  <div class="brand">
+    <div class="logo">SIXT</div>
+    <div>
+      <b>CONTROL DE INVENTARIO</b>
+      <small>Rent a Car · Gestión y trazabilidad de flota</small>
+    </div>
+  </div>
+  <small id="syncStatus">FIREBASE · CONECTANDO</small>
+</header>
+
+<main>
+  <div class="heading">
+    <div>
+      <h1>Inventario de flota</h1>
+      <p>Registro de vehículos, llaves, taller y movimientos históricos.</p>
+    </div>
+    <div class="actions">
+      <button class="dark" id="exportBtn">Exportar a Excel</button>
+    </div>
+  </div>
+
+  <div class="alert" id="statusAlert">
+    Conectando con Firebase Firestore...
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="inventario">Inventario actual</button>
+    <button class="tab" data-tab="historico">Histórico / auditoría</button>
+    <button class="tab" data-tab="consulta">Consultar patente</button>
+  </nav>
+
+  <section id="inventario">
+    <div class="stats">
+      <div class="stat"><span>Total de unidades</span><strong id="sTotal">0</strong></div>
+      <div class="stat"><span>Con llaves físicas</span><strong id="sKeys">0</strong></div>
+      <div class="stat"><span>Sin llaves físicas</span><strong id="sNoKeys">0</strong></div>
+      <div class="stat"><span>Destinadas a taller</span><strong id="sWorkshop">0</strong></div>
+    </div>
+
+    <div class="panel" id="formPanel">
+      <h2 id="formTitle">Registrar nueva unidad</h2>
+      <form id="vehicleForm">
+        <input type="hidden" id="editId">
+        <div class="grid">
+          <div class="field">
+            <label>Patente *</label>
+            <input id="plate" maxlength="10" placeholder="Ej. SWVR29" required>
+          </div>
+
+          <div class="field">
+            <label>¿Tiene llaves físicas? *</label>
+            <div class="radios">
+              <label><input type="radio" name="keys" value="Sí" checked> Sí</label>
+              <label><input type="radio" name="keys" value="No"> No</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>¿Unidad para taller? *</label>
+            <div class="radios">
+              <label><input type="radio" name="workshop" value="Sí"> Sí</label>
+              <label><input type="radio" name="workshop" value="No" checked> No</label>
+            </div>
+          </div>
+
+          <div class="field full">
+            <label>Observaciones y detalles</label>
+            <textarea id="observations" placeholder="Daños, faltantes, documentación pendiente, novedades, accesorios, llaves, etc."></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="primary" type="submit" id="saveBtn">Guardar unidad</button>
+          <button class="light" type="button" id="resetBtn">Limpiar formulario</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>Unidades registradas</h2>
+      <div class="filters">
+        <input id="searchCurrent" placeholder="Buscar patente u observación...">
+        <select id="filterKeys">
+          <option value="">Todas las llaves</option>
+          <option>Sí</option><option>No</option>
+        </select>
+        <select id="filterWorkshop">
+          <option value="">Todos: taller</option>
+          <option>Sí</option><option>No</option>
+        </select>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>Patente</th><th>Llaves físicas</th><th>Para taller</th><th>Actualización</th><th>Acciones</th></tr>
+          </thead>
+          <tbody id="vehicleRows"></tbody>
+        </table>
+        <div id="emptyCurrent" class="empty">Todavía no hay unidades registradas.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="historico" class="hidden">
+    <div class="panel">
+      <h2>Histórico de inventarios y movimientos</h2>
+      <p class="note">Se registra cada creación, modificación y eliminación. Puedes revisar los movimientos agrupados por día o filtrar una fecha específica.</p>
+
+      <div class="view-toggle">
+        <button id="btnViewDaily" class="active">Agrupado por día</button>
+        <button id="btnViewFlat">Lista plana</button>
+      </div>
+
+      <div class="filters">
+        <input id="searchHistory" placeholder="Buscar patente o detalle...">
+        <input id="filterDate" type="date" title="Filtrar por día exacto">
+        <select id="filterAction">
+          <option value="">Todos los movimientos</option>
+          <option>CREACIÓN</option>
+          <option>ACTUALIZACIÓN</option>
+          <option>ELIMINACIÓN</option>
+        </select>
+        <button class="light small" id="clearHistoryBtn">Limpiar filtros</button>
+      </div>
+
+      <div id="historyDailyWrap"></div>
+      <div id="historyFlatWrap" class="tablewrap hidden">
+        <table>
+          <thead><tr><th>Fecha y hora</th><th>Patente</th><th>Movimiento</th><th>Detalle</th><th></th></tr></thead>
+          <tbody id="historyRows"></tbody>
+        </table>
+      </div>
+      <div id="emptyHistory" class="empty">No hay movimientos históricos registrados.</div>
+    </div>
+  </section>
+
+  <section id="consulta" class="hidden">
+    <div class="panel">
+      <h2>Consulta de antecedentes por patente</h2>
+      <div class="filters">
+        <input id="lookupPlate" placeholder="Ingrese patente (ej. SWVR29)">
+      </div>
+      <div id="lookupResult" class="empty">Ingrese una patente para revisar sus antecedentes.</div>
+    </div>
+  </section>
+
+  <div class="footer">SIXT Rent a Car · Control interno de inventario · Firebase Firestore</div>
+</main>
+
+<div id="detailModal" class="modalbg hidden">
+  <div class="modal">
+    <div class="modalhead">
+      <h2 id="modalTitle">Detalle</h2>
+      <button class="light" id="closeModalBtn">Cerrar</button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from
+'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+
+import {
+  getFirestore, collection, doc, setDoc, deleteDoc,
+  addDoc, onSnapshot
+} from
+'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+/* CONFIGURACIÓN FIREBASE */
 const firebaseConfig = {
   apiKey: "AIzaSyAjILgt2XvAHinza85kWq_gvo2kcGl5S_c",
   authDomain: "inventario-tattersall.firebaseapp.com",
@@ -18,40 +286,71 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-const STORE = 'sixt_fleet_inventory_v1';
 const vehiclesCol = collection(db, 'vehicles');
 const historyCol = collection(db, 'history');
 
 let vehicles = [];
 let history = [];
 let historyView = 'daily';
+let openedDays = new Set();
+let firebaseReady = false;
 
-function cacheLocal() {
-  try { localStorage.setItem(STORE, JSON.stringify({ vehicles, history, version: 1 })); } catch (_) {}
-}
-function loadCache() {
-  try {
-    const d = JSON.parse(localStorage.getItem(STORE) || '{}');
-    vehicles = Array.isArray(d.vehicles) ? d.vehicles : [];
-    history = Array.isArray(d.history) ? d.history : [];
-  } catch (_) { vehicles = []; history = []; }
+const $ = id => document.getElementById(id);
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;',
+    '"':'&quot;', "'":'&#39;'
+  })[c]);
 }
 
-function uid() { return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-function plateClean(s) { return s.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''); }
-function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
-function radio(n) { return document.querySelector('input[name="' + n + '"]:checked').value; }
+function plateClean(s) {
+  return String(s || '').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+}
+
+function radio(name) {
+  return document.querySelector('input[name="' + name + '"]:checked').value;
+}
+
+function notify(message, type='') {
+  const box = $('statusAlert');
+  box.className = 'alert ' + type;
+  box.textContent = message;
+}
+
+function setError(error) {
+  console.error('FIREBASE ERROR:', error);
+  $('syncStatus').textContent = 'FIREBASE · ERROR';
+  notify('Error de Firebase: ' + (error.message || error) +
+    '. Revisa las reglas de Firestore y la conexión.', 'error');
+}
+
+function uid() {
+  return 'x' + Date.now().toString(36) +
+    Math.random().toString(36).slice(2,8);
+}
+
+function dateFormat(date) {
+  if (!date) return 'Sin fecha';
+  const d = new Date(date);
+  return isNaN(d) ? 'Sin fecha' : d.toLocaleString('es-CL');
+}
+
 function localDayKey(iso) {
   const d = new Date(iso);
   if (isNaN(d)) return 'Sin fecha';
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
-function formatDayLabel(dayKey) {
-  if (dayKey === 'Sin fecha') return 'Sin fecha';
-  const [y,m,d] = dayKey.split('-');
-  return new Date(Number(y), Number(m)-1, Number(d)).toLocaleDateString('es-CL', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+function formatDayLabel(key) {
+  if (key === 'Sin fecha') return key;
+  const [y,m,d] = key.split('-');
+  return new Date(+y,+m-1,+d).toLocaleDateString('es-CL',{
+    weekday:'long',year:'numeric',month:'long',day:'numeric'
+  });
 }
-function buildDiff(oldV, newV) {
+
+function buildDiff(oldV,newV) {
   if (!oldV) return 'Se creó el registro de la unidad.';
   const parts = [];
   if (oldV.plate !== newV.plate) parts.push(`Patente: ${oldV.plate} → ${newV.plate}`);
@@ -61,182 +360,477 @@ function buildDiff(oldV, newV) {
   return parts.length ? parts.join(' · ') : 'Se guardó sin cambios en los campos.';
 }
 
-async function eventAdd(action, v, detail) {
-  const entry = { id: uid(), date: new Date().toISOString(), plate: v.plate, action, detail, after: JSON.parse(JSON.stringify(v)) };
-  await addDoc(historyCol, entry);
+/* HISTÓRICO */
+async function eventAdd(action,vehicle,detail) {
+  const entry = {
+    date:new Date().toISOString(),
+    plate:vehicle.plate,
+    action,
+    detail,
+    after:JSON.parse(JSON.stringify(vehicle))
+  };
+  await addDoc(historyCol,entry);
 }
 
-function setBannerError(msg) {
-  syncStatus.textContent = 'FIREBASE · ERROR';
-  statusAlert.innerHTML = `<b>Error de conexión/permisos:</b> ${esc(msg)}. Revisa las reglas de Firestore en Firebase Console.`;
-}
-
-function startListeners() {
-  onSnapshot(query(vehiclesCol, orderBy('updatedAt', 'desc')), snap => {
-    vehicles = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    syncStatus.textContent = 'FIREBASE · EN LÍNEA';
-    cacheLocal();
-    render();
-  }, err => setBannerError(err.message));
-
-  onSnapshot(query(historyCol, orderBy('date', 'desc')), snap => {
-    history = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    cacheLocal();
-    renderHistory();
-    if (lookupPlate.value) lookup();
-  }, err => setBannerError(err.message));
-}
-
-document.getElementById('vehicleForm').addEventListener('submit', async e => {
+/* FORMULARIO */
+$('vehicleForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const p = plateClean(document.getElementById('plate').value);
-  const eid = document.getElementById('editId').value;
-  if (!p) return alert('Ingrese una patente.');
-  if (vehicles.some(v => v.plate === p && v.id !== eid)) return alert('La patente ya está registrada. Edite la unidad existente.');
+
+  if (!firebaseReady) {
+    alert('Firebase todavía no está conectado. Espera unos segundos e inténtalo nuevamente.');
+    return;
+  }
+
+  const p = plateClean($('plate').value);
+  const eid = $('editId').value;
+
+  if (!p) {
+    alert('Ingrese una patente válida.');
+    return;
+  }
+
+  if (vehicles.some(v => v.plate === p && v.id !== eid)) {
+    alert('La patente ya está registrada. Edite la unidad existente.');
+    return;
+  }
 
   const old = vehicles.find(v => v.id === eid);
   const id = eid || p;
   const now = new Date().toISOString();
+
   const v = {
-    id, plate: p, keys: radio('keys'), workshop: radio('workshop'),
-    observations: document.getElementById('observations').value.trim(),
-    createdAt: old?.createdAt || now, updatedAt: now
+    plate:p,
+    keys:radio('keys'),
+    workshop:radio('workshop'),
+    observations:$('observations').value.trim(),
+    createdAt:old?.createdAt || now,
+    updatedAt:now
   };
 
+  const btn = $('saveBtn');
+  btn.disabled = true;
+  btn.textContent = 'Guardando...';
+
   try {
-    await setDoc(doc(vehiclesCol, id), v);
-    if (old && old.id !== id) await deleteDoc(doc(vehiclesCol, old.id));
-    await eventAdd(old ? 'ACTUALIZACIÓN' : 'CREACIÓN', v, old ? buildDiff(old, v) : 'Se creó el registro de la unidad.');
+    await setDoc(doc(db,'vehicles',id),v);
+
+    await eventAdd(
+      old ? 'ACTUALIZACIÓN' : 'CREACIÓN',
+      v,
+      buildDiff(old,v)
+    );
+
+    notify('Unidad ' + p + ' guardada correctamente en Firebase.','success');
     resetForm();
-    alert(old ? 'Registro actualizado en Firebase.' : 'Unidad guardada en Firebase.');
-  } catch (err) {
-    setBannerError(err.message);
-    alert('No se pudo guardar en Firebase: ' + err.message);
+  } catch(err) {
+    setError(err);
+    alert('No se pudo guardar: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = $('editId').value ? 'Guardar cambios' : 'Guardar unidad';
   }
 });
 
-window.resetForm = function() {
-  document.getElementById('vehicleForm').reset();
-  document.getElementById('editId').value = '';
-  document.getElementById('formTitle').textContent = 'Registrar nueva unidad';
-  document.getElementById('saveBtn').textContent = 'Guardar unidad';
+function resetForm() {
+  $('vehicleForm').reset();
+  $('editId').value = '';
+  $('formTitle').textContent = 'Registrar nueva unidad';
+  $('saveBtn').textContent = 'Guardar unidad';
+  $('saveBtn').disabled = false;
   document.querySelector('[name=keys][value="Sí"]').checked = true;
   document.querySelector('[name=workshop][value="No"]').checked = true;
-};
-window.editVehicle = function(id) {
+}
+
+$('resetBtn').addEventListener('click',resetForm);
+
+function editVehicle(id) {
   const v = vehicles.find(x => x.id === id);
   if (!v) return;
-  document.getElementById('editId').value = v.id;
-  document.getElementById('plate').value = v.plate;
-  document.querySelector('[name=keys][value="' + v.keys + '"]').checked = true;
-  document.querySelector('[name=workshop][value="' + v.workshop + '"]').checked = true;
-  document.getElementById('observations').value = v.observations || '';
-  document.getElementById('formTitle').textContent = 'Editar unidad ' + v.plate;
-  document.getElementById('saveBtn').textContent = 'Guardar cambios';
+
+  $('editId').value = v.id;
+  $('plate').value = v.plate;
+  document.querySelector(`[name=keys][value="${v.keys}"]`).checked = true;
+  document.querySelector(`[name=workshop][value="${v.workshop}"]`).checked = true;
+  $('observations').value = v.observations || '';
+  $('formTitle').textContent = 'Editar unidad ' + v.plate;
+  $('saveBtn').textContent = 'Guardar cambios';
   showTab('inventario');
-  document.getElementById('formPanel').scrollIntoView({ behavior: 'smooth' });
-};
-window.deleteVehicle = async function(id) {
+  $('formPanel').scrollIntoView({behavior:'smooth'});
+}
+
+async function deleteVehicle(id) {
   const v = vehicles.find(x => x.id === id);
-  if (!v || !confirm('¿Eliminar ' + v.plate + ' del inventario actual?')) return;
+  if (!v || !confirm('¿Eliminar ' + v.plate + ' del inventario actual? Se conservará el movimiento histórico.')) return;
+
   try {
-    await eventAdd('ELIMINACIÓN', v, 'La unidad fue retirada del inventario actual.');
-    await deleteDoc(doc(vehiclesCol, id));
-  } catch (err) {
-    setBannerError(err.message);
+    await eventAdd('ELIMINACIÓN',v,'La unidad fue retirada del inventario actual.');
+    await deleteDoc(doc(db,'vehicles',id));
+    notify('Unidad eliminada correctamente.','success');
+  } catch(err) {
+    setError(err);
     alert('Error al eliminar: ' + err.message);
   }
-};
-function badge(v) { return '<span class="pill ' + (v === 'Sí' ? 'yes' : 'no') + '">' + esc(v || 'No informado') + '</span>'; }
-function actionPill(a) { return `<span class="pill ${a === 'ELIMINACIÓN' ? 'no' : a === 'CREACIÓN' ? 'yes' : 'pending'}">${esc(a)}</span>`; }
-window.render = function() {
-  sTotal.textContent = vehicles.length;
-  sKeys.textContent = vehicles.filter(v => v.keys === 'Sí').length;
-  sNoKeys.textContent = vehicles.filter(v => v.keys === 'No').length;
-  sWorkshop.textContent = vehicles.filter(v => v.workshop === 'Sí').length;
-  const q = searchCurrent.value.toLowerCase(), fk = filterKeys.value, fw = filterWorkshop.value;
-  const list = vehicles.filter(v => (!q || [v.plate, v.observations].join(' ').toLowerCase().includes(q)) && (!fk || v.keys === fk) && (!fw || v.workshop === fw));
-  vehicleRows.innerHTML = list.map(v => `<tr><td><b>${esc(v.plate)}</b></td><td>${badge(v.keys)}</td><td>${badge(v.workshop)}</td><td>${new Date(v.updatedAt).toLocaleString('es-CL')}</td><td><div class="rowactions"><button class="small light" onclick="showDetail('${v.id}')">Ver</button><button class="small light" onclick="editVehicle('${v.id}')">Editar</button><button class="small danger" onclick="deleteVehicle('${v.id}')">Eliminar</button></div></td></tr>`).join('');
-  emptyCurrent.classList.toggle('hidden', list.length > 0);
-  renderHistory();
-  if (lookupPlate.value) lookup();
-};
-window.setHistoryView = function(mode) { historyView = mode; btnViewDaily.classList.toggle('active', mode === 'daily'); btnViewFlat.classList.toggle('active', mode === 'flat'); renderHistory(); };
-window.clearHistoryFilters = function() { searchHistory.value = ''; filterDate.value = ''; filterAction.value = ''; renderHistory(); };
-window.toggleDay = function(dayKey) { const el = document.getElementById('daybody-' + dayKey); if (el) el.classList.toggle('hidden'); };
-window.exportDayCSV = function(dayKey, ev) {
-  if (ev) ev.stopPropagation();
-  const items = history.filter(h => localDayKey(h.date) === dayKey);
-  if (!items.length) return alert('No hay movimientos para este día.');
-  const rows = [['Fecha y hora','Patente','Movimiento','Detalle'], ...items.map(h => [new Date(h.date).toLocaleString('es-CL'), h.plate, h.action, h.detail])];
-  const csv = '\ufeff' + rows.map(r => r.map(x => '"' + String(x ?? '').replace(/"/g, '""') + '"').join(';')).join('\r\n');
-  download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'sixt_historico_' + dayKey + '.csv');
-};
-window.renderHistory = function() {
-  const q = searchHistory.value.toLowerCase(), a = filterAction.value, fd = filterDate.value;
-  const list = history.filter(h => (!q || [h.plate, h.detail].join(' ').toLowerCase().includes(q)) && (!a || h.action === a) && (!fd || localDayKey(h.date) === fd));
-  emptyHistory.classList.toggle('hidden', list.length > 0);
-  if (historyView === 'flat') {
-    historyDailyWrap.classList.add('hidden'); historyFlatWrap.classList.remove('hidden');
-    historyRows.innerHTML = list.map(h => `<tr><td>${new Date(h.date).toLocaleString('es-CL')}</td><td><b>${esc(h.plate)}</b></td><td>${actionPill(h.action)}</td><td>${esc(h.detail)}</td><td><button class="small light" onclick="showEvent('${h.id}')">Ver detalle</button></td></tr>`).join('');
-  } else {
-    historyFlatWrap.classList.add('hidden'); historyDailyWrap.classList.remove('hidden');
-    const groups = {};
-    list.forEach(h => { const k = localDayKey(h.date); (groups[k] = groups[k] || []).push(h); });
-    const days = Object.keys(groups).sort((x, y) => y.localeCompare(x));
-    historyDailyWrap.innerHTML = days.map(dayKey => {
-      const items = groups[dayKey];
-      const cCreate = items.filter(i => i.action === 'CREACIÓN').length;
-      const cUpdate = items.filter(i => i.action === 'ACTUALIZACIÓN').length;
-      const cDelete = items.filter(i => i.action === 'ELIMINACIÓN').length;
-      const rows = items.map(h => `<tr><td>${new Date(h.date).toLocaleTimeString('es-CL', { hour:'2-digit', minute:'2-digit', second:'2-digit' })}</td><td><b>${esc(h.plate)}</b></td><td>${actionPill(h.action)}</td><td>${esc(h.detail)}</td><td><button class="small light" onclick="showEvent('${h.id}')">Ver detalle</button></td></tr>`).join('');
-      return `<div class="day-card"><div class="day-head" onclick="toggleDay('${dayKey}')"><div class="day-title">📅 <span style="text-transform:capitalize">${esc(formatDayLabel(dayKey))}</span> <span class="muted" style="font-weight:normal;font-size:12px">(${items.length} mov.)</span></div><div class="day-badges">${cCreate?`<span class="pill yes">+${cCreate} creación</span>`:''}${cUpdate?`<span class="pill pending">${cUpdate} act.</span>`:''}${cDelete?`<span class="pill no">-${cDelete} elim.</span>`:''}<button class="small light" type="button" onclick="exportDayCSV('${dayKey}',event)">CSV del día</button></div></div><div class="day-body tablewrap" id="daybody-${dayKey}"><table><thead><tr><th>Hora</th><th>Patente</th><th>Movimiento</th><th>Detalle</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
-    }).join('');
-  }
-};
-window.showTab = function(t) {
-  document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
-  document.getElementById(t).classList.remove('hidden');
-  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
-  if (t === 'historico') renderHistory();
-  if (t === 'consulta') lookup();
-};
-function timeline(items) {
-  return items.length ? '<div class="timeline">' + items.map(h => `<div class="event"><b>${esc(h.action)} · ${new Date(h.date).toLocaleString('es-CL')}</b><p>${esc(h.detail)}</p></div>`).join('') + '</div>' : '<p class="muted">Sin movimientos históricos.</p>';
 }
-window.showDetail = function(id) {
-  const v = vehicles.find(x => x.id === id);
-  if (!v) return;
-  modalTitle.textContent = 'Ficha ' + v.plate;
-  modalContent.innerHTML = `<p><b>Llaves:</b> ${esc(v.keys)} · <b>Para taller:</b> ${esc(v.workshop)}</p><p><b>Observaciones:</b><br>${esc(v.observations || 'Sin observaciones')}</p><h3>Historial de movimientos</h3>${timeline(history.filter(h => h.plate === v.plate))}`;
-  detailModal.classList.remove('hidden');
-};
-window.showEvent = function(id) {
-  const h = history.find(x => x.id === id);
-  if (!h) return;
-  modalTitle.textContent = 'Movimiento · ' + h.plate;
-  modalContent.innerHTML = `<p><b>Fecha:</b> ${new Date(h.date).toLocaleString('es-CL')}<br><b>Movimiento:</b> ${esc(h.action)}<br><b>Detalle:</b> ${esc(h.detail)}</p><h3>Datos registrados</h3><pre style="white-space:pre-wrap;font-size:12px">${esc(JSON.stringify(h.after, null, 2))}</pre>`;
-  detailModal.classList.remove('hidden');
-};
-window.closeModal = function() { detailModal.classList.add('hidden'); };
-detailModal.addEventListener('click', e => { if (e.target === detailModal) closeModal(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-window.lookup = function() {
-  const p = plateClean(lookupPlate.value), out = lookupResult;
-  if (!p) { out.className = 'empty'; out.textContent = 'Ingrese una patente para revisar sus antecedentes.'; return; }
-  const v = vehicles.find(x => x.plate === p), ev = history.filter(h => h.plate === p);
-  out.className = '';
-  out.innerHTML = (v ? `<div class="panel"><h2>Estado actual · ${esc(p)}</h2><p><b>Llaves:</b> ${badge(v.keys)} &nbsp; <b>Para taller:</b> ${badge(v.workshop)}</p><p><b>Observaciones:</b><br>${esc(v.observations || 'Sin observaciones')}</p></div>` : '<div class="alert">La patente no figura actualmente en el inventario. Puede tener movimientos históricos.</div>') + `<div class="panel"><h2>Historial completo (${ev.length} movimientos)</h2>${timeline(ev)}</div>`;
-};
-function download(blob, name) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; a.click(); URL.revokeObjectURL(u); }
-window.exportExcel = function() {
-  const header = '<tr><th>Patente</th><th>Llaves físicas</th><th>Unidad para taller</th><th>Observaciones</th><th>Creación</th><th>Última actualización</th></tr>';
-  const body = vehicles.map(v => `<tr><td>${esc(v.plate)}</td><td>${esc(v.keys)}</td><td>${esc(v.workshop)}</td><td>${esc(v.observations || '')}</td><td>${esc(v.createdAt || '')}</td><td>${esc(v.updatedAt || '')}</td></tr>`).join('');
-  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><table border="1">${header}${body}</table></body></html>`;
-  download(new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' }), 'sixt_inventario_' + new Date().toISOString().slice(0, 10) + '.xls');
-};
 
-loadCache();
-render();
-startListeners();
+/* TABLA INVENTARIO */
+function badge(v) {
+  return `<span class="pill ${v === 'Sí' ? 'yes' : 'no'}">${esc(v || 'No informado')}</span>`;
+}
+
+function actionPill(a) {
+  const cls = a === 'ELIMINACIÓN' ? 'no' : a === 'CREACIÓN' ? 'yes' : 'pending';
+  return `<span class="pill ${cls}">${esc(a)}</span>`;
+}
+
+function render() {
+  $('sTotal').textContent = vehicles.length;
+  $('sKeys').textContent = vehicles.filter(v=>v.keys==='Sí').length;
+  $('sNoKeys').textContent = vehicles.filter(v=>v.keys==='No').length;
+  $('sWorkshop').textContent = vehicles.filter(v=>v.workshop==='Sí').length;
+
+  const q = $('searchCurrent').value.toLowerCase();
+  const fk = $('filterKeys').value;
+  const fw = $('filterWorkshop').value;
+
+  const list = vehicles.filter(v =>
+    (!q || [v.plate,v.observations].join(' ').toLowerCase().includes(q)) &&
+    (!fk || v.keys === fk) &&
+    (!fw || v.workshop === fw)
+  );
+
+  $('vehicleRows').innerHTML = list.map(v => `
+    <tr>
+      <td><b>${esc(v.plate)}</b></td>
+      <td>${badge(v.keys)}</td>
+      <td>${badge(v.workshop)}</td>
+      <td>${dateFormat(v.updatedAt)}</td>
+      <td><div class="rowactions">
+        <button class="small light" data-action="detail" data-id="${esc(v.id)}">Ver</button>
+        <button class="small light" data-action="edit" data-id="${esc(v.id)}">Editar</button>
+        <button class="small danger" data-action="delete" data-id="${esc(v.id)}">Eliminar</button>
+      </div></td>
+    </tr>`).join('');
+
+  $('emptyCurrent').classList.toggle('hidden',list.length>0);
+  renderHistory();
+  if ($('lookupPlate').value) lookup();
+}
+
+$('vehicleRows').addEventListener('click',e=>{
+  const btn=e.target.closest('button[data-action]');
+  if (!btn) return;
+  const id=btn.dataset.id;
+  if (btn.dataset.action==='detail') showDetail(id);
+  if (btn.dataset.action==='edit') editVehicle(id);
+  if (btn.dataset.action==='delete') deleteVehicle(id);
+});
+
+['searchCurrent','filterKeys','filterWorkshop'].forEach(id=>{
+  $(id).addEventListener('input',render);
+  $(id).addEventListener('change',render);
+});
+
+/* HISTÓRICO */
+function setHistoryView(mode) {
+  historyView=mode;
+  $('btnViewDaily').classList.toggle('active',mode==='daily');
+  $('btnViewFlat').classList.toggle('active',mode==='flat');
+  renderHistory();
+}
+
+$('btnViewDaily').addEventListener('click',()=>setHistoryView('daily'));
+$('btnViewFlat').addEventListener('click',()=>setHistoryView('flat'));
+
+$('clearHistoryBtn').addEventListener('click',()=>{
+  $('searchHistory').value='';
+  $('filterDate').value='';
+  $('filterAction').value='';
+  renderHistory();
+});
+
+['searchHistory','filterDate','filterAction'].forEach(id=>{
+  $(id).addEventListener('input',renderHistory);
+  $(id).addEventListener('change',renderHistory);
+});
+
+function renderHistory() {
+  const q=$('searchHistory').value.toLowerCase();
+  const a=$('filterAction').value;
+  const fd=$('filterDate').value;
+
+  const list=history.filter(h=>
+    (!q || [h.plate,h.detail].join(' ').toLowerCase().includes(q)) &&
+    (!a || h.action===a) &&
+    (!fd || localDayKey(h.date)===fd)
+  );
+
+  $('emptyHistory').classList.toggle('hidden',list.length>0);
+
+  if (historyView==='flat') {
+    $('historyDailyWrap').classList.add('hidden');
+    $('historyFlatWrap').classList.remove('hidden');
+
+    $('historyRows').innerHTML=list.map(h=>`
+      <tr>
+        <td>${dateFormat(h.date)}</td>
+        <td><b>${esc(h.plate)}</b></td>
+        <td>${actionPill(h.action)}</td>
+        <td>${esc(h.detail)}</td>
+        <td><button class="small light" data-event="${esc(h.id)}">Ver detalle</button></td>
+      </tr>`).join('');
+    return;
+  }
+
+  $('historyFlatWrap').classList.add('hidden');
+  $('historyDailyWrap').classList.remove('hidden');
+
+  const groups={};
+  list.forEach(h=>{
+    const k=localDayKey(h.date);
+    (groups[k]=groups[k]||[]).push(h);
+  });
+
+  const days=Object.keys(groups).sort((x,y)=>y.localeCompare(x));
+
+  $('historyDailyWrap').innerHTML=days.map(day=>{
+    const items=groups[day];
+    const c=items.filter(i=>i.action==='CREACIÓN').length;
+    const u=items.filter(i=>i.action==='ACTUALIZACIÓN').length;
+    const d=items.filter(i=>i.action==='ELIMINACIÓN').length;
+
+    const rows=items.map(h=>`
+      <tr>
+        <td>${new Date(h.date).toLocaleTimeString('es-CL')}</td>
+        <td><b>${esc(h.plate)}</b></td>
+        <td>${actionPill(h.action)}</td>
+        <td>${esc(h.detail)}</td>
+        <td><button class="small light" data-event="${esc(h.id)}">Ver detalle</button></td>
+      </tr>`).join('');
+
+    return `
+      <div class="day-card">
+        <div class="day-head" data-day="${esc(day)}">
+          <div class="day-title">📅 ${esc(formatDayLabel(day))} (${items.length} mov.)</div>
+          <div class="day-badges">
+            ${c?`<span class="pill yes">+${c} creación</span>`:''}
+            ${u?`<span class="pill pending">${u} act.</span>`:''}
+            ${d?`<span class="pill no">-${d} elim.</span>`:''}
+            <button class="small light" data-csv="${esc(day)}">CSV del día</button>
+          </div>
+        </div>
+        <div class="day-body tablewrap ${openedDays.has(day)?'':'hidden'}" id="daybody-${esc(day)}">
+          <table>
+            <thead><tr><th>Hora</th><th>Patente</th><th>Movimiento</th><th>Detalle</th><th></th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+$('historyDailyWrap').addEventListener('click',e=>{
+  const csv=e.target.closest('[data-csv]');
+  if (csv) {
+    e.stopPropagation();
+    exportDayCSV(csv.dataset.csv);
+    return;
+  }
+
+  const event=e.target.closest('[data-event]');
+  if (event) {
+    e.stopPropagation();
+    showEvent(event.dataset.event);
+    return;
+  }
+
+  const head=e.target.closest('[data-day]');
+  if (head) {
+    const day=head.dataset.day;
+    openedDays.has(day)?openedDays.delete(day):openedDays.add(day);
+    renderHistory();
+  }
+});
+
+$('historyRows').addEventListener('click',e=>{
+  const b=e.target.closest('[data-event]');
+  if (b) showEvent(b.dataset.event);
+});
+
+function download(blob,name) {
+  const u=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=u;a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+
+function exportDayCSV(day) {
+  const items=history.filter(h=>localDayKey(h.date)===day);
+  if (!items.length) return alert('No hay movimientos para este día.');
+
+  const rows=[
+    ['Fecha y hora','Patente','Movimiento','Detalle'],
+    ...items.map(h=>[dateFormat(h.date),h.plate,h.action,h.detail])
+  ];
+
+  const csv='\ufeff'+rows.map(r=>
+    r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')
+  ).join('\r\n');
+
+  download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'sixt_historico_'+day+'.csv');
+}
+
+/* PESTAÑAS */
+function showTab(t) {
+  document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+  $(t).classList.remove('hidden');
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  if (t==='historico') renderHistory();
+  if (t==='consulta') lookup();
+}
+
+document.querySelectorAll('.tab').forEach(b=>{
+  b.addEventListener('click',()=>showTab(b.dataset.tab));
+});
+
+/* DETALLES */
+function timeline(items) {
+  return items.length
+    ? '<div class="timeline">'+items.map(h=>`
+      <div class="event">
+        <b>${esc(h.action)} · ${esc(dateFormat(h.date))}</b>
+        <p>${esc(h.detail)}</p>
+      </div>`).join('')+'</div>'
+    : '<p class="muted">Sin movimientos históricos.</p>';
+}
+
+function showDetail(id) {
+  const v=vehicles.find(x=>x.id===id);
+  if (!v) return;
+
+  $('modalTitle').textContent='Ficha '+v.plate;
+  $('modalContent').innerHTML=`
+    <p><b>Llaves:</b> ${esc(v.keys)} · <b>Para taller:</b> ${esc(v.workshop)}</p>
+    <p><b>Observaciones:</b><br>${esc(v.observations||'Sin observaciones')}</p>
+    <h3>Historial de movimientos</h3>
+    ${timeline(history.filter(h=>h.plate===v.plate))}
+  `;
+  $('detailModal').classList.remove('hidden');
+}
+
+function showEvent(id) {
+  const h=history.find(x=>x.id===id);
+  if (!h) return;
+
+  $('modalTitle').textContent='Movimiento · '+h.plate;
+  $('modalContent').innerHTML=`
+    <p><b>Fecha:</b> ${esc(dateFormat(h.date))}
+    <br><b>Movimiento:</b> ${esc(h.action)}
+    <br><b>Detalle:</b> ${esc(h.detail)}</p>
+    <h3>Datos registrados</h3>
+    <pre style="white-space:pre-wrap;font-size:12px">${esc(JSON.stringify(h.after,null,2))}</pre>
+  `;
+  $('detailModal').classList.remove('hidden');
+}
+
+function closeModal() {
+  $('detailModal').classList.add('hidden');
+}
+
+$('closeModalBtn').addEventListener('click',closeModal);
+$('detailModal').addEventListener('click',e=>{
+  if(e.target===$('detailModal')) closeModal();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeModal();
+});
+
+/* CONSULTA POR PATENTE */
+function lookup() {
+  const p=plateClean($('lookupPlate').value);
+  const out=$('lookupResult');
+
+  if (!p) {
+    out.className='empty';
+    out.textContent='Ingrese una patente para revisar sus antecedentes.';
+    return;
+  }
+
+  const v=vehicles.find(x=>x.plate===p);
+  const ev=history.filter(h=>h.plate===p);
+
+  out.className='';
+  out.innerHTML=(v?`
+    <div class="panel">
+      <h2>Estado actual · ${esc(p)}</h2>
+      <p><b>Llaves:</b> ${badge(v.keys)} &nbsp; <b>Para taller:</b> ${badge(v.workshop)}</p>
+      <p><b>Observaciones:</b><br>${esc(v.observations||'Sin observaciones')}</p>
+      <p><b>Última actualización:</b> ${esc(dateFormat(v.updatedAt))}</p>
+    </div>`:`
+    <div class="alert">La patente no figura actualmente en el inventario. Puede tener movimientos históricos.</div>`
+  )+`
+    <div class="panel">
+      <h2>Historial completo (${ev.length} movimientos)</h2>
+      ${timeline(ev)}
+    </div>`;
+}
+
+$('lookupPlate').addEventListener('input',lookup);
+
+/* EXPORTAR INVENTARIO */
+function exportExcel() {
+  const header='<tr><th>Patente</th><th>Llaves físicas</th><th>Unidad para taller</th><th>Observaciones</th><th>Creación</th><th>Última actualización</th></tr>';
+
+  const body=vehicles.map(v=>`
+    <tr>
+      <td>${esc(v.plate)}</td>
+      <td>${esc(v.keys)}</td>
+      <td>${esc(v.workshop)}</td>
+      <td>${esc(v.observations||'')}</td>
+      <td>${esc(v.createdAt||'')}</td>
+      <td>${esc(v.updatedAt||'')}</td>
+    </tr>`).join('');
+
+  const html=`<html><head><meta charset="UTF-8"></head><body><table border="1">${header}${body}</table></body></html>`;
+
+  download(
+    new Blob(['\ufeff'+html],{type:'application/vnd.ms-excel;charset=utf-8'}),
+    'sixt_inventario_'+new Date().toISOString().slice(0,10)+'.xls'
+  );
+}
+
+$('exportBtn').addEventListener('click',exportExcel);
+
+/* CONEXIÓN Y SINCRONIZACIÓN FIREBASE */
+let vehiclesLoaded=false;
+let historyLoaded=false;
+
+function checkReady() {
+  if (vehiclesLoaded && historyLoaded) {
+    firebaseReady=true;
+    $('syncStatus').textContent='FIREBASE · EN LÍNEA';
+    notify('Conectado a Firebase Firestore. Los cambios se sincronizan entre dispositivos.','success');
+    render();
+  }
+}
+
+onSnapshot(vehicles,snap=>{
+  vehicles=snap.docs.map(d=>({id:d.id,...d.data()}));
+  vehiclesLoaded=true;
+  checkReady();
+  render();
+},err=>setError(err));
+
+onSnapshot(historyCol,snap=>{
+  history=snap.docs.map(d=>({id:d.id,...d.data()}));
+  historyLoaded=true;
+  checkReady();
+  renderHistory();
+  if ($('lookupPlate').value) lookup();
+},err=>setError(err));
+
+$('syncStatus').textContent='FIREBASE · CONECTANDO';
+
 </script>
+</body>
+</html>
+```
