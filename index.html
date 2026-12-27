@@ -1,284 +1,120 @@
-```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SIXT | Control de Inventario</title>
-
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-
 <style>
+@import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap");
 :root {
-  --orange:#ff5f00;
-  --black:#111;
-  --gray:#f2f2f2;
-  --border:#ddd;
-  --green:#16834a;
-  --red:#c62828;
+  --orange:#ff5f00; --ink:#17181a; --bg:#eef0f1; --surface:#fff;
+  --line:#d9dcdf; --soft:#656a70; --green:#12704a; --red:#b3261e;
+  --condensed:"Barlow Condensed","Arial Narrow",sans-serif;
 }
 * { box-sizing:border-box; }
-body {
-  margin:0;
-  font-family:Arial,Helvetica,sans-serif;
-  background:#f5f5f5;
-  color:#171717;
-}
-header {
-  background:#111;
-  color:white;
-  padding:20px;
-  border-bottom:5px solid var(--orange);
-}
-.header-inner {
-  max-width:1200px;
-  margin:auto;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
-  flex-wrap:wrap;
-}
-.logo {
-  font-size:25px;
-  font-weight:900;
-  letter-spacing:2px;
-}
-.logo span { color:var(--orange); }
-.subtitle {
-  font-size:12px;
-  color:#ccc;
-  margin-top:5px;
-}
-.status {
-  font-size:12px;
-  font-weight:bold;
-  padding:9px 12px;
-  border-radius:4px;
-  background:#333;
-}
-.status.online { background:#145c37; }
-.status.error { background:#8e2222; }
-main {
-  max-width:1200px;
-  margin:25px auto;
-  padding:0 15px 40px;
-}
-.panel {
-  background:white;
-  border:1px solid var(--border);
-  border-radius:8px;
-  padding:20px;
-  margin-bottom:18px;
-  box-shadow:0 2px 5px #00000008;
-}
-h2 {
-  font-size:18px;
-  margin:0 0 18px;
-}
-h3 {
-  font-size:15px;
-  margin:0 0 12px;
-}
-.tabs {
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  margin-bottom:18px;
-}
-.tab {
-  border:1px solid #ccc;
-  background:white;
-  padding:12px 18px;
-  cursor:pointer;
-  border-radius:5px;
-  font-weight:bold;
-}
-.tab.active {
-  background:#111;
-  color:white;
-  border-color:#111;
-}
+body { margin:0; font:15px/1.45 Barlow,Arial,sans-serif; background:var(--bg); color:var(--ink); }
+
+header { background:var(--orange); padding:22px 20px; }
+.header-inner { max-width:1200px; margin:auto; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+.logo { font:800 44px/.9 var(--condensed); }
+.logo span { color:#fff; }
+.subtitle { font-size:13px; font-weight:600; margin-top:6px; }
+.status { font-size:12px; font-weight:600; padding:7px 14px; border-radius:30px; background:var(--ink); color:#fff; }
+.status::before { content:""; display:inline-block; width:8px; height:8px; margin-right:8px; border-radius:50%; background:#ffc247; }
+.status.online::before { background:#4ade80; }
+.status.error { background:var(--red); }
+.status.error::before { background:#fff; }
+
+main { max-width:1200px; margin:0 auto; padding:18px 16px 40px; }
+h2 { font:700 25px/1.1 var(--condensed); margin:0 0 18px; }
+h3 { font:700 20px var(--condensed); margin:0 0 10px; }
+
+.tabs { display:flex; gap:28px; border-bottom:2px solid var(--line); margin-bottom:20px; overflow-x:auto; }
+button.tab { background:none; color:var(--soft); border-radius:0; padding:10px 0 12px; margin-bottom:-2px; border-bottom:3px solid transparent; font-size:15px; white-space:nowrap; }
+button.tab.active { color:var(--ink); border-bottom-color:var(--orange); }
 .section { display:none; }
 .section.active { display:block; }
-.form-grid {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:15px;
-}
-.field {
-  display:flex;
-  flex-direction:column;
-  gap:6px;
-}
+
+.panel { background:var(--surface); border-radius:12px; padding:24px; margin-bottom:18px; }
+.stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); background:var(--ink); color:#fff; border-radius:12px; margin-bottom:18px; }
+.stat { padding:16px 22px; }
+.stat + .stat { border-left:1px solid #393b3f; }
+.stat span { display:block; font-size:13px; color:#c3c6ca; }
+.stat strong { font:700 42px/1.1 var(--condensed); font-variant-numeric:tabular-nums; }
+
+.form-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.field { display:flex; flex-direction:column; gap:6px; }
 .field.full { grid-column:1/-1; }
-label {
-  font-size:12px;
-  font-weight:bold;
-}
-input,select,textarea {
-  width:100%;
-  border:1px solid #ccc;
-  padding:11px;
-  border-radius:5px;
-  font-size:14px;
-  background:white;
-}
-textarea {
-  min-height:75px;
-  resize:vertical;
-}
-button {
-  border:0;
-  border-radius:5px;
-  padding:11px 15px;
-  font-weight:bold;
-  cursor:pointer;
-  background:#222;
-  color:white;
-}
-button:hover { opacity:.88; }
-button.primary { background:var(--orange); color:white; }
-button.danger { background:var(--red); }
+label { font-size:13px; font-weight:600; color:var(--soft); }
+input,select,textarea { width:100%; min-height:44px; border:1px solid #c3c7cc; border-radius:7px; padding:10px 12px; font:inherit; font-size:16px; background:#fff; color:var(--ink); }
+textarea { min-height:80px; resize:vertical; }
+:focus-visible { outline:3px solid var(--orange); outline-offset:2px; }
+#plate,#lookupPlate { text-transform:uppercase; font:700 24px var(--condensed); letter-spacing:3px; }
+#plate { border:2px solid var(--ink); text-align:center; }
+
+button { border:0; border-radius:7px; padding:11px 18px; font:600 14px Barlow,Arial,sans-serif; cursor:pointer; background:var(--ink); color:#fff; }
+button:hover { filter:brightness(1.08); }
+button:disabled { opacity:.5; cursor:wait; }
+button.primary { background:var(--orange); color:var(--ink); }
 button.success { background:var(--green); }
-button.light {
-  background:#eee;
-  color:#222;
-  border:1px solid #ccc;
-}
-button.small {
-  padding:7px 9px;
-  font-size:11px;
-}
-.actions {
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  margin-top:16px;
-}
-.stats {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:12px;
-  margin-bottom:18px;
-}
-.stat {
-  background:#111;
-  color:white;
-  padding:17px;
-  border-radius:7px;
-}
-.stat strong {
-  display:block;
-  font-size:25px;
-  margin-top:7px;
-}
-.stat span {
-  color:#ccc;
-  font-size:11px;
-  text-transform:uppercase;
-}
-.table-wrap {
-  overflow-x:auto;
-  width:100%;
-}
-table {
-  width:100%;
-  border-collapse:collapse;
-  min-width:700px;
-}
-th,td {
-  text-align:left;
-  padding:12px 10px;
-  border-bottom:1px solid #eee;
-  font-size:12px;
-  vertical-align:middle;
-}
-th {
-  background:#f4f4f4;
-  font-size:11px;
-  text-transform:uppercase;
-}
-.plate {
-  font-weight:bold;
-  letter-spacing:1px;
-}
-.pill {
-  display:inline-block;
-  padding:5px 8px;
-  border-radius:20px;
-  font-size:10px;
-  font-weight:bold;
-}
-.yes { background:#e1f3e8; color:#176b3b; }
-.no { background:#fde8e8; color:#a32121; }
-.muted { color:#777; }
-.notice {
-  padding:12px;
-  border-radius:5px;
-  margin-bottom:15px;
-  font-size:13px;
-  display:none;
-}
+button.light { background:#fff; color:var(--ink); border:1px solid #c3c7cc; }
+button.light:hover { border-color:var(--ink); }
+button.danger { background:#fff; color:var(--red); border:1px solid #e8b7b4; }
+button.small { padding:7px 12px; font-size:13px; }
+.actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+.search-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:15px; }
+.search-row input { flex:1; width:auto; min-width:180px; }
+.search-row select { width:auto; }
+
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; min-width:720px; }
+th,td { text-align:left; padding:12px 10px; border-bottom:1px solid var(--line); font-size:14px; vertical-align:middle; }
+th { font-size:13px; font-weight:600; color:var(--soft); border-bottom:2px solid var(--ink); }
+tbody tr:hover { background:#f7f8f9; }
+.plate { font:700 20px var(--condensed); letter-spacing:2px; white-space:nowrap; }
+.pill { display:inline-block; min-width:40px; text-align:center; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:700; }
+.yes { background:#dcf1e6; color:var(--green); }
+.no { background:#eceef0; color:#50555b; }
+
+.muted { color:var(--soft); }
+.empty { text-align:center; padding:32px; color:var(--soft); }
+.notice { display:none; padding:12px 16px; border-radius:8px; margin-bottom:14px; font-weight:500; }
 .notice.show { display:block; }
-.notice.error { background:#fde8e8; color:#a32121; }
-.notice.success { background:#e1f3e8; color:#176b3b; }
-.notice.info { background:#e8f1fc; color:#174e86; }
-.empty {
-  text-align:center;
-  padding:30px;
-  color:#888;
-}
-.search-row {
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-  margin-bottom:15px;
-}
-.search-row input { flex:1; min-width:180px; }
-.result-box {
-  background:#f6f6f6;
-  padding:15px;
-  border-radius:6px;
-  margin-top:12px;
-  display:none;
-}
+.notice.error { background:#fbe3e1; color:#93190f; }
+.notice.success { background:#dcf1e6; color:#0d5a3b; }
+.notice.info { background:#e3edfa; color:#174e86; }
+.result-box { display:none; background:#f5f6f7; border-radius:10px; padding:18px; margin-top:12px; }
 .result-box.show { display:block; }
-.history-item {
-  border-left:3px solid var(--orange);
-  padding:10px 13px;
-  margin:10px 0;
-  background:#fafafa;
-}
-.history-item strong { font-size:12px; }
-.history-item p {
-  font-size:12px;
-  margin:5px 0;
-}
-.history-date {
-  font-size:11px;
-  color:#777;
-  margin:15px 0 5px;
-  font-weight:bold;
-}
-footer {
-  text-align:center;
-  font-size:11px;
-  color:#888;
-  padding:20px;
-}
-@media(max-width:650px) {
+.history-date { font:700 18px var(--condensed); margin:22px 0 8px; padding-bottom:4px; border-bottom:1px solid var(--line); }
+.history-item { border-left:3px solid var(--orange); padding:4px 14px; margin:12px 0; }
+.history-item p { margin:3px 0; font-size:13px; }
+footer { text-align:center; font-size:12px; color:var(--soft); padding:20px; }
+
+@media(max-width:700px) {
   .form-grid { grid-template-columns:1fr; }
-  .field.full { grid-column:auto; }
-  .stats { grid-template-columns:1fr; }
-  .tab { flex:1; padding:10px 7px; font-size:11px; }
-  .panel { padding:14px; }
+  .panel { padding:16px; }
+  .stat { padding:12px; }
+  .stat strong { display:block; font-size:34px; }
+  .actions button[type] { flex:1; }
+  /* la tabla pasa a tarjetas */
+  table { min-width:0; }
+  thead { display:none; }
+  table,tbody,tr,td { display:block; width:100%; }
+  tr { border:1px solid var(--line); border-radius:10px; margin-bottom:10px; padding:8px 12px; }
+  td { display:flex; justify-content:space-between; gap:14px; border:0; padding:5px 0; text-align:right; }
+  td:nth-child(2)::before { content:"Llaves físicas"; }
+  td:nth-child(3)::before { content:"Para taller"; }
+  td:nth-child(4)::before { content:"Observaciones"; }
+  td:nth-child(5)::before { content:"Actualizado"; }
+  td::before { color:var(--soft); text-align:left; }
+  td.plate { font-size:26px; }
+  td:last-child { justify-content:flex-end; }
+  td.empty { display:block; text-align:center; }
 }
 </style>
 </head>
-
 <body>
-
 <header>
   <div class="header-inner">
     <div>
@@ -288,109 +124,65 @@ footer {
     <div id="syncStatus" class="status">FIREBASE · CONECTANDO</div>
   </div>
 </header>
-
 <main>
-
 <div id="notice" class="notice"></div>
-
 <div class="tabs">
   <button class="tab active" data-tab="inventory">Inventario</button>
   <button class="tab" data-tab="history">Historial</button>
   <button class="tab" data-tab="lookup">Consultar patente</button>
 </div>
 
-<!-- INVENTARIO -->
 <section id="inventory" class="section active">
-
   <div class="stats">
-    <div class="stat">
-      <span>Total de unidades</span>
-      <strong id="totalVehicles">0</strong>
-    </div>
-    <div class="stat">
-      <span>Con llaves físicas</span>
-      <strong id="withKeys">0</strong>
-    </div>
-    <div class="stat">
-      <span>Unidades para taller</span>
-      <strong id="workshopVehicles">0</strong>
-    </div>
+    <div class="stat"><span>Total de unidades</span><strong id="totalVehicles">0</strong></div>
+    <div class="stat"><span>Con llaves físicas</span><strong id="withKeys">0</strong></div>
+    <div class="stat"><span>Unidades para taller</span><strong id="workshopVehicles">0</strong></div>
   </div>
-
   <div class="panel">
     <h2 id="formTitle">Registrar unidad</h2>
-
     <form id="vehicleForm">
       <div class="form-grid">
-
         <div class="field">
           <label for="plate">Patente</label>
           <input id="plate" maxlength="10" placeholder="Ej: ABCD12" required>
         </div>
-
         <div class="field">
           <label for="keys">¿Tiene llaves físicas?</label>
-          <select id="keys" required>
-            <option value="Sí">Sí</option>
-            <option value="No">No</option>
-          </select>
+          <select id="keys" required><option value="Sí">Sí</option><option value="No">No</option></select>
         </div>
-
         <div class="field">
           <label for="workshop">¿Unidad para taller?</label>
-          <select id="workshop" required>
-            <option value="No">No</option>
-            <option value="Sí">Sí</option>
-          </select>
+          <select id="workshop" required><option value="No">No</option><option value="Sí">Sí</option></select>
         </div>
-
         <div class="field full">
           <label for="observations">Observaciones</label>
           <textarea id="observations" placeholder="Ingrese observaciones de la unidad..."></textarea>
         </div>
-
       </div>
-
       <div class="actions">
         <button class="primary" type="submit" id="saveButton">Guardar unidad</button>
         <button class="light" type="button" id="cancelEdit" style="display:none">Cancelar edición</button>
       </div>
     </form>
   </div>
-
   <div class="panel">
     <h2>Inventario actual</h2>
-
     <div class="search-row">
       <input id="inventorySearch" placeholder="Buscar por patente u observación...">
       <button class="light" id="exportExcel" type="button">Exportar Excel</button>
     </div>
-
     <div class="table-wrap">
       <table>
-        <thead>
-          <tr>
-            <th>Patente</th>
-            <th>Llaves físicas</th>
-            <th>Unidad para taller</th>
-            <th>Observaciones</th>
-            <th>Última actualización</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody id="vehicleTable">
-          <tr><td colspan="6" class="empty">Conectando con Firebase...</td></tr>
-        </tbody>
+        <thead><tr><th>Patente</th><th>Llaves físicas</th><th>Unidad para taller</th><th>Observaciones</th><th>Última actualización</th><th>Acciones</th></tr></thead>
+        <tbody id="vehicleTable"><tr><td colspan="6" class="empty">Conectando con Firebase...</td></tr></tbody>
       </table>
     </div>
   </div>
 </section>
 
-<!-- HISTORIAL -->
 <section id="history" class="section">
   <div class="panel">
     <h2>Historial de movimientos</h2>
-
     <div class="search-row">
       <input id="historySearch" placeholder="Buscar por patente o detalle...">
       <input id="historyDate" type="date">
@@ -402,19 +194,14 @@ footer {
       </select>
       <button class="light" id="exportDaily" type="button">Exportar CSV del día</button>
     </div>
-
     <div class="actions" style="margin-top:0;margin-bottom:15px">
       <button class="light small" id="historyGrouped" type="button">Agrupar por día</button>
       <button class="light small" id="historyFlat" type="button">Vista plana</button>
     </div>
-
-    <div id="historyList">
-      <div class="empty">Cargando historial...</div>
-    </div>
+    <div id="historyList"><div class="empty">Cargando historial...</div></div>
   </div>
 </section>
 
-<!-- CONSULTA -->
 <section id="lookup" class="section">
   <div class="panel">
     <h2>Consultar unidad por patente</h2>
@@ -425,29 +212,12 @@ footer {
     <div id="lookupResult" class="result-box"></div>
   </div>
 </section>
-
 </main>
-
-<footer>
-  SIXT · CONTROL INTERNO DE INVENTARIO DE FLOTA
-</footer>
+<footer>SIXT · CONTROL INTERNO DE INVENTARIO DE FLOTA</footer>
 
 <script type="module">
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
-import {
-  getFirestore,
-  collection,
-  doc,
-  setDoc,
-  deleteDoc,
-  addDoc,
-  onSnapshot,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-/* CONFIGURACIÓN FIREBASE */
+import { getFirestore, collection, doc, setDoc, deleteDoc, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAjILgt2XvAHinza85kWq_gvo2kcGl5S_c",
@@ -459,15 +229,10 @@ const firebaseConfig = {
   measurementId: "G-5VY6BM7PKF"
 };
 
-/* INICIALIZACIÓN */
-
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-
 const vehiclesCol = collection(db, "vehicles");
 const historyCol = collection(db, "history");
-
-/* VARIABLES */
 
 let vehicles = [];
 let history = [];
@@ -479,89 +244,52 @@ let groupedHistory = true;
 
 const $ = id => document.getElementById(id);
 
-/* UTILIDADES */
-
 function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
+  return String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
 }
-
 function normalizePlate(value) {
   return String(value || "").toUpperCase().replace(/[^A-Z0-9]/g, "").trim();
 }
-
 function notify(message, type = "info") {
   const box = $("notice");
   box.textContent = message;
   box.className = "notice show " + type;
-
   window.clearTimeout(notify.timer);
-  notify.timer = window.setTimeout(() => {
-    box.className = "notice";
-  }, 5000);
+  notify.timer = window.setTimeout(() => { box.className = "notice"; }, 5000);
 }
-
 function setStatus(text, type = "") {
   const el = $("syncStatus");
   el.textContent = text;
   el.className = "status " + type;
 }
-
 function setError(error) {
   console.error("FIREBASE ERROR:", error);
-
   firebaseReady = false;
   setStatus("FIREBASE · ERROR", "error");
-
-  notify(
-    "No se pudo conectar con Firestore: " +
-    (error?.message || error?.code || "Error desconocido"),
-    "error"
-  );
+  notify("No se pudo conectar con Firestore: " + (error?.message || error?.code || "Error desconocido"), "error");
 }
-
 function dateValue(value) {
   if (!value) return null;
-
-  if (typeof value.toDate === "function") {
-    return value.toDate();
-  }
-
+  if (typeof value.toDate === "function") return value.toDate();
   if (value instanceof Date) return value;
-
   if (typeof value === "number") return new Date(value);
-
   const parsed = new Date(value);
   return isNaN(parsed.getTime()) ? null : parsed;
 }
-
 function formatDate(value) {
   const date = dateValue(value);
   if (!date) return "—";
-
-  return date.toLocaleString("es-CL", {
-    dateStyle: "short",
-    timeStyle: "short"
-  });
+  return date.toLocaleString("es-CL", { dateStyle: "short", timeStyle: "short" });
 }
-
 function dateKey(value) {
   const date = dateValue(value);
   if (!date) return "Sin fecha";
-
   return date.toLocaleDateString("en-CA");
 }
-
 function pill(value) {
   const yes = value === "Sí";
   return `<span class="pill ${yes ? "yes" : "no"}">${esc(value || "No")}</span>`;
 }
-
 function checkReady() {
   if (vehiclesLoaded && historyLoaded) {
     firebaseReady = true;
@@ -571,37 +299,15 @@ function checkReady() {
     notify("Conectado a Firebase Firestore. Los cambios se sincronizan entre dispositivos.", "success");
   }
 }
-
-/* REGISTRO DE HISTORIAL */
-
 async function eventAdd(action, plate, detail, oldData = null, newData = null) {
-  await addDoc(historyCol, {
-    action,
-    plate,
-    detail,
-    oldData,
-    newData,
-    createdAt: serverTimestamp(),
-    createdAtLocal: new Date().toISOString()
-  });
+  await addDoc(historyCol, { action, plate, detail, oldData, newData, createdAt: serverTimestamp(), createdAtLocal: new Date().toISOString() });
 }
-
-/* FORMULARIO */
 
 $("vehicleForm").addEventListener("submit", async event => {
   event.preventDefault();
-
-  if (!firebaseReady) {
-    notify("Espera a que Firebase esté conectado.", "error");
-    return;
-  }
-
+  if (!firebaseReady) { notify("Espera a que Firebase esté conectado.", "error"); return; }
   const plate = normalizePlate($("plate").value);
-
-  if (!plate) {
-    notify("Ingresa una patente válida.", "error");
-    return;
-  }
+  if (!plate) { notify("Ingresa una patente válida.", "error"); return; }
 
   const data = {
     plate,
@@ -613,59 +319,23 @@ $("vehicleForm").addEventListener("submit", async event => {
   };
 
   const existing = vehicles.find(v => v.id === (editingId || plate));
-
-  if (!editingId && existing) {
-    notify("Esta patente ya existe en el inventario.", "error");
-    return;
-  }
-
-  if (editingId && editingId !== plate && vehicles.some(v => v.id === plate)) {
-    notify("Ya existe otra unidad con esa patente.", "error");
-    return;
-  }
+  if (!editingId && existing) { notify("Esta patente ya existe en el inventario.", "error"); return; }
+  if (editingId && editingId !== plate && vehicles.some(v => v.id === plate)) { notify("Ya existe otra unidad con esa patente.", "error"); return; }
 
   $("saveButton").disabled = true;
-
   try {
     if (editingId) {
       const oldData = vehicles.find(v => v.id === editingId);
-
-      if (editingId !== plate) {
-        await deleteDoc(doc(db, "vehicles", editingId));
-      }
-
+      if (editingId !== plate) await deleteDoc(doc(db, "vehicles", editingId));
       await setDoc(doc(db, "vehicles", plate), data);
-
-      await eventAdd(
-        "ACTUALIZACIÓN",
-        plate,
-        "Se actualizó la información de la unidad.",
-        oldData || null,
-        data
-      );
-
+      await eventAdd("ACTUALIZACIÓN", plate, "Se actualizó la información de la unidad.", oldData || null, data);
       notify("Unidad actualizada correctamente.", "success");
-
     } else {
-      await setDoc(doc(db, "vehicles", plate), {
-        ...data,
-        createdAt: serverTimestamp(),
-        createdAtLocal: new Date().toISOString()
-      });
-
-      await eventAdd(
-        "CREACIÓN",
-        plate,
-        "Se registró una nueva unidad en el inventario.",
-        null,
-        data
-      );
-
+      await setDoc(doc(db, "vehicles", plate), { ...data, createdAt: serverTimestamp(), createdAtLocal: new Date().toISOString() });
+      await eventAdd("CREACIÓN", plate, "Se registró una nueva unidad en el inventario.", null, data);
       notify("Unidad registrada correctamente.", "success");
     }
-
     resetForm();
-
   } catch (error) {
     console.error(error);
     notify("No se pudo guardar: " + error.message, "error");
@@ -674,26 +344,19 @@ $("vehicleForm").addEventListener("submit", async event => {
   }
 });
 
-/* EDITAR */
-
 function editVehicle(id) {
   const vehicle = vehicles.find(v => v.id === id);
   if (!vehicle) return;
-
   editingId = id;
-
   $("plate").value = vehicle.plate || vehicle.id;
   $("keys").value = vehicle.keys || "No";
   $("workshop").value = vehicle.workshop || "No";
   $("observations").value = vehicle.observations || "";
-
   $("formTitle").textContent = "Editar unidad";
   $("saveButton").textContent = "Guardar cambios";
   $("cancelEdit").style.display = "inline-block";
-
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-
 function resetForm() {
   $("vehicleForm").reset();
   editingId = null;
@@ -701,66 +364,33 @@ function resetForm() {
   $("saveButton").textContent = "Guardar unidad";
   $("cancelEdit").style.display = "none";
 }
-
 $("cancelEdit").addEventListener("click", resetForm);
-
-/* ELIMINAR */
 
 async function removeVehicle(id) {
   const vehicle = vehicles.find(v => v.id === id);
   if (!vehicle) return;
-
-  const confirmed = confirm(
-    `¿Estás seguro de eliminar la unidad ${vehicle.plate || id} del inventario?`
-  );
-
-  if (!confirmed) return;
-
+  if (!confirm(`¿Estás seguro de eliminar la unidad ${vehicle.plate || id} del inventario?`)) return;
   try {
     await deleteDoc(doc(db, "vehicles", id));
-
-    await eventAdd(
-      "ELIMINACIÓN",
-      vehicle.plate || id,
-      "Se eliminó la unidad del inventario.",
-      vehicle,
-      null
-    );
-
+    await eventAdd("ELIMINACIÓN", vehicle.plate || id, "Se eliminó la unidad del inventario.", vehicle, null);
     if (editingId === id) resetForm();
-
     notify("Unidad eliminada correctamente.", "success");
-
   } catch (error) {
     console.error(error);
     notify("No se pudo eliminar: " + error.message, "error");
   }
 }
 
-/* INVENTARIO */
-
 function render() {
   const search = $("inventorySearch").value.toLowerCase().trim();
-
-  const filtered = vehicles.filter(v => {
-    const text = [
-      v.plate,
-      v.observations
-    ].join(" ").toLowerCase();
-
-    return text.includes(search);
-  });
-
+  const filtered = vehicles.filter(v => [v.plate, v.observations].join(" ").toLowerCase().includes(search));
   $("totalVehicles").textContent = vehicles.length;
   $("withKeys").textContent = vehicles.filter(v => v.keys === "Sí").length;
   $("workshopVehicles").textContent = vehicles.filter(v => v.workshop === "Sí").length;
-
   if (!filtered.length) {
-    $("vehicleTable").innerHTML =
-      `<tr><td colspan="6" class="empty">No hay unidades para mostrar.</td></tr>`;
+    $("vehicleTable").innerHTML = `<tr><td colspan="6" class="empty">No hay unidades para mostrar.</td></tr>`;
     return;
   }
-
   $("vehicleTable").innerHTML = filtered
     .sort((a,b) => (a.plate || "").localeCompare(b.plate || ""))
     .map(v => `
@@ -776,135 +406,80 @@ function render() {
             <button class="small danger" data-delete="${esc(v.id)}">Eliminar</button>
           </div>
         </td>
-      </tr>
-    `).join("");
+      </tr>`).join("");
 }
-
 $("vehicleTable").addEventListener("click", event => {
   const editButton = event.target.closest("[data-edit]");
   const deleteButton = event.target.closest("[data-delete]");
-
   if (editButton) editVehicle(editButton.dataset.edit);
   if (deleteButton) removeVehicle(deleteButton.dataset.delete);
 });
-
 $("inventorySearch").addEventListener("input", render);
 
-/* HISTORIAL */
-
 function historyDate(item) {
-  return dateValue(item.createdAt) ||
-    dateValue(item.createdAtLocal);
+  return dateValue(item.createdAt) || dateValue(item.createdAtLocal);
 }
-
+function byNewest(a, b) {
+  return (historyDate(b)?.getTime() || 0) - (historyDate(a)?.getTime() || 0);
+}
 function renderHistory() {
   const search = $("historySearch").value.toLowerCase().trim();
   const selectedDate = $("historyDate").value;
   const action = $("historyAction").value;
-
   const filtered = history.filter(item => {
-    const text = [
-      item.plate,
-      item.detail,
-      item.action
-    ].join(" ").toLowerCase();
-
-    const matchesSearch = text.includes(search);
-    const matchesAction = !action || item.action === action;
-    const matchesDate = !selectedDate || dateKey(historyDate(item)) === selectedDate;
-
-    return matchesSearch && matchesAction && matchesDate;
-  }).sort((a,b) => {
-    return (historyDate(b)?.getTime() || 0) -
-           (historyDate(a)?.getTime() || 0);
-  });
-
+    const text = [item.plate, item.detail, item.action].join(" ").toLowerCase();
+    return text.includes(search) && (!action || item.action === action) && (!selectedDate || dateKey(historyDate(item)) === selectedDate);
+  }).sort(byNewest);
   if (!filtered.length) {
-    $("historyList").innerHTML =
-      `<div class="empty">No hay movimientos para mostrar.</div>`;
+    $("historyList").innerHTML = `<div class="empty">No hay movimientos para mostrar.</div>`;
     return;
   }
-
   const itemHtml = item => `
     <div class="history-item">
       <strong>${esc(item.action || "MOVIMIENTO")} · ${esc(item.plate || "Sin patente")}</strong>
       <p>${esc(item.detail || "")}</p>
       <p class="muted">${esc(formatDate(item.createdAt || item.createdAtLocal))}</p>
-    </div>
-  `;
-
+    </div>`;
   if (!groupedHistory) {
     $("historyList").innerHTML = filtered.map(itemHtml).join("");
     return;
   }
-
   const groups = {};
-
   filtered.forEach(item => {
     const key = dateKey(historyDate(item));
     if (!groups[key]) groups[key] = [];
     groups[key].push(item);
   });
-
   $("historyList").innerHTML = Object.entries(groups).map(([day, items]) => `
     <div class="history-date">${esc(day)} · ${items.length} movimiento(s)</div>
-    ${items.map(itemHtml).join("")}
-  `).join("");
+    ${items.map(itemHtml).join("")}`).join("");
 }
-
 $("historySearch").addEventListener("input", renderHistory);
 $("historyDate").addEventListener("change", renderHistory);
 $("historyAction").addEventListener("change", renderHistory);
-
-$("historyGrouped").addEventListener("click", () => {
-  groupedHistory = true;
-  renderHistory();
-});
-
-$("historyFlat").addEventListener("click", () => {
-  groupedHistory = false;
-  renderHistory();
-});
-
-/* CONSULTAR PATENTE */
+$("historyGrouped").addEventListener("click", () => { groupedHistory = true; renderHistory(); });
+$("historyFlat").addEventListener("click", () => { groupedHistory = false; renderHistory(); });
 
 function lookup() {
   const plate = normalizePlate($("lookupPlate").value);
   const result = $("lookupResult");
-
-  if (!plate) {
-    notify("Ingresa una patente para consultar.", "error");
-    return;
-  }
-
-  const vehicle = vehicles.find(v =>
-    normalizePlate(v.plate || v.id) === plate
-  );
-
-  const movements = history
-    .filter(h => normalizePlate(h.plate) === plate)
-    .sort((a,b) =>
-      (historyDate(b)?.getTime() || 0) -
-      (historyDate(a)?.getTime() || 0)
-    );
-
+  if (!plate) { notify("Ingresa una patente para consultar.", "error"); return; }
+  const vehicle = vehicles.find(v => normalizePlate(v.plate || v.id) === plate);
+  const movements = history.filter(h => normalizePlate(h.plate) === plate).sort(byNewest);
+  const list = movements.map(h => `
+    <div class="history-item">
+      <strong>${esc(h.action)} · ${esc(formatDate(h.createdAt || h.createdAtLocal))}</strong>
+      <p>${esc(h.detail || "")}</p>
+    </div>`).join("");
   result.classList.add("show");
-
   if (!vehicle) {
     result.innerHTML = `
       <h3>Unidad no encontrada en el inventario actual</h3>
       <p>Patente: <strong>${esc(plate)}</strong></p>
       <p>Movimientos históricos: ${movements.length}</p>
-      ${movements.map(h => `
-        <div class="history-item">
-          <strong>${esc(h.action)} · ${esc(formatDate(h.createdAt || h.createdAtLocal))}</strong>
-          <p>${esc(h.detail || "")}</p>
-        </div>
-      `).join("")}
-    `;
+      ${list}`;
     return;
   }
-
   result.innerHTML = `
     <h3>Información de la unidad</h3>
     <p><strong>Patente:</strong> ${esc(vehicle.plate || vehicle.id)}</p>
@@ -914,33 +489,14 @@ function lookup() {
     <p><strong>Última actualización:</strong> ${esc(formatDate(vehicle.updatedAt || vehicle.updatedAtLocal))}</p>
     <hr>
     <h3>Historial de esta patente (${movements.length})</h3>
-    ${movements.length ? movements.map(h => `
-      <div class="history-item">
-        <strong>${esc(h.action)} · ${esc(formatDate(h.createdAt || h.createdAtLocal))}</strong>
-        <p>${esc(h.detail || "")}</p>
-      </div>
-    `).join("") : "<p>No existen movimientos registrados.</p>"}
-  `;
+    ${list || "<p>No existen movimientos registrados.</p>"}`;
 }
-
 $("lookupButton").addEventListener("click", lookup);
-$("lookupPlate").addEventListener("keydown", event => {
-  if (event.key === "Enter") lookup();
-});
-
-/* EXPORTAR EXCEL */
+$("lookupPlate").addEventListener("keydown", event => { if (event.key === "Enter") lookup(); });
 
 $("exportExcel").addEventListener("click", () => {
-  if (!vehicles.length) {
-    notify("No hay unidades para exportar.", "error");
-    return;
-  }
-
-  if (!window.XLSX) {
-    notify("No se pudo cargar el módulo de Excel.", "error");
-    return;
-  }
-
+  if (!vehicles.length) { notify("No hay unidades para exportar.", "error"); return; }
+  if (!window.XLSX) { notify("No se pudo cargar el módulo de Excel.", "error"); return; }
   const data = vehicles.map(v => ({
     "Patente": v.plate || v.id,
     "Llaves físicas": v.keys || "",
@@ -948,114 +504,55 @@ $("exportExcel").addEventListener("click", () => {
     "Observaciones": v.observations || "",
     "Última actualización": formatDate(v.updatedAt || v.updatedAtLocal)
   }));
-
   const worksheet = XLSX.utils.json_to_sheet(data);
   const workbook = XLSX.utils.book_new();
-
   XLSX.utils.book_append_sheet(workbook, worksheet, "Inventario");
-
-  XLSX.writeFile(
-    workbook,
-    "Inventario_SIXT_" + new Date().toISOString().slice(0,10) + ".xlsx"
-  );
+  XLSX.writeFile(workbook, "Inventario_SIXT_" + new Date().toISOString().slice(0,10) + ".xlsx");
 });
-
-/* EXPORTAR HISTORIAL CSV DEL DÍA */
 
 $("exportDaily").addEventListener("click", () => {
   const today = new Date().toLocaleDateString("en-CA");
-
-  const daily = history.filter(h =>
-    dateKey(historyDate(h)) === today
-  );
-
-  if (!daily.length) {
-    notify("No hay movimientos registrados para hoy.", "error");
-    return;
-  }
-
+  const daily = history.filter(h => dateKey(historyDate(h)) === today);
+  if (!daily.length) { notify("No hay movimientos registrados para hoy.", "error"); return; }
   const rows = [
     ["Fecha", "Patente", "Acción", "Detalle"],
-    ...daily.map(h => [
-      formatDate(h.createdAt || h.createdAtLocal),
-      h.plate || "",
-      h.action || "",
-      h.detail || ""
-    ])
+    ...daily.map(h => [formatDate(h.createdAt || h.createdAtLocal), h.plate || "", h.action || "", h.detail || ""])
   ];
-
-  const csv = rows.map(row =>
-    row.map(value =>
-      '"' + String(value ?? "").replace(/"/g, '""') + '"'
-    ).join(";")
-  ).join("\r\n");
-
-  const blob = new Blob(["\uFEFF" + csv], {
-    type: "text/csv;charset=utf-8;"
-  });
-
+  const csv = rows.map(row => row.map(value => '"' + String(value ?? "").replace(/"/g, '""') + '"').join(";")).join("\r\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
-
   link.href = url;
   link.download = "Historial_SIXT_" + today + ".csv";
   link.click();
-
   URL.revokeObjectURL(url);
 });
 
-/* PESTAÑAS */
-
 document.querySelectorAll(".tab").forEach(button => {
   button.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach(tab =>
-      tab.classList.remove("active")
-    );
-
-    document.querySelectorAll(".section").forEach(section =>
-      section.classList.remove("active")
-    );
-
+    document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+    document.querySelectorAll(".section").forEach(section => section.classList.remove("active"));
     button.classList.add("active");
     $(button.dataset.tab).classList.add("active");
   });
 });
 
-/* CONEXIÓN Y SINCRONIZACIÓN FIREBASE */
-
-onSnapshot(vehiclesCol, (snap) => {
-  vehicles = snap.docs.map(d => ({
-    id: d.id,
-    ...d.data()
-  }));
-
+onSnapshot(vehiclesCol, snap => {
+  vehicles = snap.docs.map(d => ({ id: d.id, ...d.data() }));
   vehiclesLoaded = true;
   checkReady();
   render();
+}, error => setError(error));
 
-}, (error) => {
-  setError(error);
-});
-
-onSnapshot(historyCol, (snap) => {
-  history = snap.docs.map(d => ({
-    id: d.id,
-    ...d.data()
-  }));
-
+onSnapshot(historyCol, snap => {
+  history = snap.docs.map(d => ({ id: d.id, ...d.data() }));
   historyLoaded = true;
   checkReady();
   renderHistory();
-
   if ($("lookupPlate").value) lookup();
-
-}, (error) => {
-  setError(error);
-});
+}, error => setError(error));
 
 setStatus("FIREBASE · CONECTANDO");
-
 </script>
 </body>
 </html>
-```
