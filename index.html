@@ -1,81 +1,3 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SIXT | Inventario de Flota</title>
-<style>
-:root{--navy:#111827;--orange:#f5a623;--bg:#f3f5f8;--line:#e1e6ed;--muted:#687386;--green:#16845b;--red:#c43d4b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#172033;font:14px Arial,sans-serif}button,input,select,textarea{font:inherit}button{border:0;border-radius:8px;padding:10px 13px;font-weight:bold;cursor:pointer}.primary{background:var(--orange)}.dark{background:var(--navy);color:white}.light{background:#edf1f6;color:var(--navy)}.danger{background:#fff0f1;color:var(--red)}
-header{background:var(--navy);color:white;padding:17px 25px;display:flex;justify-content:space-between;align-items:center;gap:12px}.logo{font-size:25px;font-weight:900;letter-spacing:2px;border-right:2px solid var(--orange);padding-right:14px}.brand{display:flex;align-items:center;gap:14px}.brand small{display:block;color:#c6cfda;margin-top:4px}
-main{max-width:1400px;margin:auto;padding:23px}.heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:18px}.heading h1{margin:0;font-size:25px}.heading p,.muted,.note{color:var(--muted)}.heading p{margin:6px 0}.actions,.tabs,.filters,.form-actions{display:flex;gap:8px;flex-wrap:wrap}
-.alert{background:#fff5df;color:#785000;border-radius:9px;padding:12px;margin-bottom:16px;line-height:1.5;font-size:12px}
-.tabs{margin-bottom:17px}.tab{background:#e8edf3;color:#435064}.tab.active{background:var(--navy);color:white}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:17px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 6px 22px #17203309}.stat{padding:16px}.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:27px;margin-top:7px}.panel{padding:18px;margin-bottom:16px}.panel h2{font-size:17px;margin:0 0 14px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:bold;color:#4c586b}.field input,.field select,.field textarea,.filters input,.filters select{border:1px solid #d7dee8;border-radius:8px;padding:10px;background:white;color:#172033;min-width:0}.field textarea{min-height:95px;resize:vertical}.radios{display:flex;gap:16px;padding:8px 0}.radios label{font-weight:normal;font-size:14px}.filters{margin-bottom:12px;align-items:center}.filters input[type="text"],.filters input:not([type]){flex:1;min-width:190px}.filters select{min-width:140px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:740px}th,td{padding:11px 9px;text-align:left;border-bottom:1px solid var(--line);font-size:12px;vertical-align:top}th{font-size:10px;text-transform:uppercase;color:#667286;background:#f8fafc}.pill{display:inline-block;border-radius:30px;padding:5px 9px;font-size:11px;font-weight:bold}.yes{background:#e8f6ef;color:var(--green)}.no{background:#fff0f1;color:var(--red)}.pending{background:#fff5df;color:#956000}.rowactions{display:flex;gap:5px;white-space:nowrap}.small{font-size:11px;padding:7px 9px}.empty{text-align:center;padding:30px;color:var(--muted)}.hidden{display:none!important}.note{font-size:12px;line-height:1.5}.timeline{border-left:2px solid var(--orange);margin:8px 0 0 7px;padding-left:17px}.event{position:relative;padding:0 0 17px}.event:before{content:"";position:absolute;left:-23px;top:2px;width:9px;height:9px;border-radius:50%;background:var(--orange);border:2px solid white;box-shadow:0 0 0 1px var(--orange)}.event p{white-space:pre-wrap;margin:5px 0}.event small{color:var(--muted)}.modalbg{position:fixed;inset:0;background:#11182799;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}.modal{background:white;border-radius:13px;padding:20px;max-width:650px;width:100%;max-height:90vh;overflow:auto}.modalhead{display:flex;justify-content:space-between;align-items:center}.modalhead h2{margin:0}.footer{text-align:center;color:#7b8492;font-size:11px;padding:12px}
-.day-card{border:1px solid var(--line);border-radius:11px;margin-bottom:14px;overflow:hidden;background:#fff}
-.day-head{background:#f8fafc;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);cursor:pointer}
-.day-head:hover{background:#f1f5f9}
-.day-title{display:flex;align-items:center;gap:10px;font-weight:bold;color:var(--navy)}
-.day-badges{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.day-body{padding:0}
-.day-body table{min-width:680px}
-.view-toggle{display:inline-flex;border:1px solid #d7dee8;border-radius:8px;overflow:hidden;margin-bottom:12px}
-.view-toggle button{border-radius:0;padding:8px 12px;font-size:12px;background:white;color:#435064}
-.view-toggle button.active{background:var(--navy);color:white}
-@media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,1fr)}main{padding:14px}.heading{align-items:flex-start;flex-direction:column}}@media(max-width:520px){.grid{grid-template-columns:1fr}.logo{font-size:21px}header{padding:13px}}
-</style>
-</head>
-<body>
-<header><div class="brand"><div class="logo">SIXT</div><div><b>CONTROL DE INVENTARIO</b><small>Rent a Car · Gestión y trazabilidad de flota</small></div></div><small id="syncStatus">FIREBASE · CONECTANDO</small></header>
-<main>
-<div class="heading"><div><h1>Inventario de flota</h1><p>Registro de vehículos, llaves, taller y movimientos históricos.</p></div><div class="actions"><button class="dark" type="button" onclick="exportExcel()">Exportar a Excel</button></div></div>
-<div class="alert" id="statusAlert"><b>Conectado a Firebase (Firestore):</b> los cambios se sincronizan entre dispositivos. Usa <b>Exportar a Excel</b> para descargar el inventario.</div>
-<nav class="tabs"><button class="tab active" data-tab="inventario" onclick="showTab('inventario')">Inventario actual</button><button class="tab" data-tab="historico" onclick="showTab('historico')">Histórico / auditoría</button><button class="tab" data-tab="consulta" onclick="showTab('consulta')">Consultar patente</button></nav>
-
-<section id="inventario">
-<div class="stats"><div class="stat"><span>Total de unidades</span><strong id="sTotal">0</strong></div><div class="stat"><span>Con llaves físicas</span><strong id="sKeys">0</strong></div><div class="stat"><span>Sin llaves físicas</span><strong id="sNoKeys">0</strong></div><div class="stat"><span>Destinadas a taller</span><strong id="sWorkshop">0</strong></div></div>
-<div class="panel" id="formPanel"><h2 id="formTitle">Registrar nueva unidad</h2><form id="vehicleForm" action="javascript:void(0)" method="post"><input type="hidden" id="editId"><div class="grid">
-<div class="field"><label>Patente *</label><input id="plate" maxlength="10" placeholder="Ej. SWVR29" required></div>
-<div class="field"><label>¿Tiene llaves físicas? *</label><div class="radios"><label><input type="radio" name="keys" value="Sí" checked> Sí</label><label><input type="radio" name="keys" value="No"> No</label></div></div>
-<div class="field"><label>¿Unidad para taller? *</label><div class="radios"><label><input type="radio" name="workshop" value="Sí"> Sí</label><label><input type="radio" name="workshop" value="No" checked> No</label></div></div>
-<div class="field full"><label>Observaciones y detalles</label><textarea id="observations" placeholder="Daños, faltantes, documentación pendiente, novedades, accesorios, llaves, etc."></textarea></div>
-</div><div class="form-actions"><button class="primary" type="submit" id="saveBtn">Guardar unidad</button><button class="light" type="button" onclick="resetForm()">Limpiar formulario</button></div></form></div>
-<div class="panel"><h2>Unidades registradas</h2><div class="filters"><input id="searchCurrent" placeholder="Buscar patente u observación..." oninput="render()"><select id="filterKeys" onchange="render()"><option value="">Todas las llaves</option><option>Sí</option><option>No</option></select><select id="filterWorkshop" onchange="render()"><option value="">Todos: taller</option><option>Sí</option><option>No</option></select></div><div class="tablewrap"><table><thead><tr><th>Patente</th><th>Llaves físicas</th><th>Para taller</th><th>Actualización</th><th>Acciones</th></tr></thead><tbody id="vehicleRows"></tbody></table><div id="emptyCurrent" class="empty">Todavía no hay unidades registradas.</div></div></div>
-</section>
-
-<section id="historico" class="hidden">
-<div class="panel">
-  <h2>Histórico de inventarios y movimientos</h2>
-  <p class="note">Se registra cada creación, modificación y eliminación. Puedes revisar los movimientos agrupados por día o filtrar una fecha específica.</p>
-  <div class="view-toggle">
-    <button id="btnViewDaily" class="active" onclick="setHistoryView('daily')">Agrupado por día</button>
-    <button id="btnViewFlat" onclick="setHistoryView('flat')">Lista plana</button>
-  </div>
-  <div class="filters">
-    <input id="searchHistory" placeholder="Buscar patente o detalle..." oninput="renderHistory()">
-    <input id="filterDate" type="date" onchange="renderHistory()" title="Filtrar por día exacto">
-    <select id="filterAction" onchange="renderHistory()">
-      <option value="">Todos los movimientos</option>
-      <option>CREACIÓN</option>
-      <option>ACTUALIZACIÓN</option>
-      <option>ELIMINACIÓN</option>
-    </select>
-    <button class="light small" type="button" onclick="clearHistoryFilters()">Limpiar filtros</button>
-  </div>
-  <div id="historyDailyWrap"></div>
-  <div id="historyFlatWrap" class="tablewrap hidden">
-    <table><thead><tr><th>Fecha y hora</th><th>Patente</th><th>Movimiento</th><th>Detalle</th><th></th></tr></thead><tbody id="historyRows"></tbody></table>
-  </div>
-  <div id="emptyHistory" class="empty">No hay movimientos históricos registrados.</div>
-</div>
-</section>
-
-<section id="consulta" class="hidden"><div class="panel"><h2>Consulta de antecedentes por patente</h2><div class="filters"><input id="lookupPlate" placeholder="Ingrese patente (ej. SWVR29)" oninput="lookup()"></div><div id="lookupResult" class="empty">Ingrese una patente para revisar sus antecedentes.</div></div></section>
-<div class="footer">SIXT Rent a Car · Control interno de inventario · Firebase Firestore</div>
-</main>
-<div id="detailModal" class="modalbg hidden"><div class="modal"><div class="modalhead"><h2 id="modalTitle">Detalle</h2><button class="light" onclick="closeModal()">Cerrar</button></div><div id="modalContent"></div></div></div>
-
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
 import {
@@ -117,7 +39,7 @@ function loadCache() {
 
 function uid() { return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function plateClean(s) { return s.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''); }
-function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&','<':'<','>':'>','"':'"',"'":''' }[c])); }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
 function radio(n) { return document.querySelector('input[name="' + n + '"]:checked').value; }
 function localDayKey(iso) {
   const d = new Date(iso);
@@ -201,7 +123,6 @@ window.resetForm = function() {
   document.querySelector('[name=keys][value="Sí"]').checked = true;
   document.querySelector('[name=workshop][value="No"]').checked = true;
 };
-
 window.editVehicle = function(id) {
   const v = vehicles.find(x => x.id === id);
   if (!v) return;
@@ -215,10 +136,9 @@ window.editVehicle = function(id) {
   showTab('inventario');
   document.getElementById('formPanel').scrollIntoView({ behavior: 'smooth' });
 };
-
 window.deleteVehicle = async function(id) {
   const v = vehicles.find(x => x.id === id);
-  if (!v || !confirm('¿Eliminar ' + v.plate + ' del inventario actual? Se conservará un movimiento en el histórico.')) return;
+  if (!v || !confirm('¿Eliminar ' + v.plate + ' del inventario actual?')) return;
   try {
     await eventAdd('ELIMINACIÓN', v, 'La unidad fue retirada del inventario actual.');
     await deleteDoc(doc(vehiclesCol, id));
@@ -227,10 +147,8 @@ window.deleteVehicle = async function(id) {
     alert('Error al eliminar: ' + err.message);
   }
 };
-
 function badge(v) { return '<span class="pill ' + (v === 'Sí' ? 'yes' : 'no') + '">' + esc(v || 'No informado') + '</span>'; }
 function actionPill(a) { return `<span class="pill ${a === 'ELIMINACIÓN' ? 'no' : a === 'CREACIÓN' ? 'yes' : 'pending'}">${esc(a)}</span>`; }
-
 window.render = function() {
   sTotal.textContent = vehicles.length;
   sKeys.textContent = vehicles.filter(v => v.keys === 'Sí').length;
@@ -243,16 +161,9 @@ window.render = function() {
   renderHistory();
   if (lookupPlate.value) lookup();
 };
-
-window.setHistoryView = function(mode) {
-  historyView = mode;
-  btnViewDaily.classList.toggle('active', mode === 'daily');
-  btnViewFlat.classList.toggle('active', mode === 'flat');
-  renderHistory();
-};
+window.setHistoryView = function(mode) { historyView = mode; btnViewDaily.classList.toggle('active', mode === 'daily'); btnViewFlat.classList.toggle('active', mode === 'flat'); renderHistory(); };
 window.clearHistoryFilters = function() { searchHistory.value = ''; filterDate.value = ''; filterAction.value = ''; renderHistory(); };
 window.toggleDay = function(dayKey) { const el = document.getElementById('daybody-' + dayKey); if (el) el.classList.toggle('hidden'); };
-
 window.exportDayCSV = function(dayKey, ev) {
   if (ev) ev.stopPropagation();
   const items = history.filter(h => localDayKey(h.date) === dayKey);
@@ -261,19 +172,15 @@ window.exportDayCSV = function(dayKey, ev) {
   const csv = '\ufeff' + rows.map(r => r.map(x => '"' + String(x ?? '').replace(/"/g, '""') + '"').join(';')).join('\r\n');
   download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'sixt_historico_' + dayKey + '.csv');
 };
-
 window.renderHistory = function() {
   const q = searchHistory.value.toLowerCase(), a = filterAction.value, fd = filterDate.value;
   const list = history.filter(h => (!q || [h.plate, h.detail].join(' ').toLowerCase().includes(q)) && (!a || h.action === a) && (!fd || localDayKey(h.date) === fd));
   emptyHistory.classList.toggle('hidden', list.length > 0);
-
   if (historyView === 'flat') {
-    historyDailyWrap.classList.add('hidden');
-    historyFlatWrap.classList.remove('hidden');
+    historyDailyWrap.classList.add('hidden'); historyFlatWrap.classList.remove('hidden');
     historyRows.innerHTML = list.map(h => `<tr><td>${new Date(h.date).toLocaleString('es-CL')}</td><td><b>${esc(h.plate)}</b></td><td>${actionPill(h.action)}</td><td>${esc(h.detail)}</td><td><button class="small light" onclick="showEvent('${h.id}')">Ver detalle</button></td></tr>`).join('');
   } else {
-    historyFlatWrap.classList.add('hidden');
-    historyDailyWrap.classList.remove('hidden');
+    historyFlatWrap.classList.add('hidden'); historyDailyWrap.classList.remove('hidden');
     const groups = {};
     list.forEach(h => { const k = localDayKey(h.date); (groups[k] = groups[k] || []).push(h); });
     const days = Object.keys(groups).sort((x, y) => y.localeCompare(x));
@@ -287,7 +194,6 @@ window.renderHistory = function() {
     }).join('');
   }
 };
-
 window.showTab = function(t) {
   document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
   document.getElementById(t).classList.remove('hidden');
@@ -315,17 +221,14 @@ window.showEvent = function(id) {
 window.closeModal = function() { detailModal.classList.add('hidden'); };
 detailModal.addEventListener('click', e => { if (e.target === detailModal) closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-
 window.lookup = function() {
   const p = plateClean(lookupPlate.value), out = lookupResult;
   if (!p) { out.className = 'empty'; out.textContent = 'Ingrese una patente para revisar sus antecedentes.'; return; }
   const v = vehicles.find(x => x.plate === p), ev = history.filter(h => h.plate === p);
   out.className = '';
-  out.innerHTML = (v ? `<div class="panel"><h2>Estado actual · ${esc(p)}</h2><p><b>Llaves:</b> ${badge(v.keys)}   <b>Para taller:</b> ${badge(v.workshop)}</p><p><b>Observaciones:</b><br>${esc(v.observations || 'Sin observaciones')}</p></div>` : '<div class="alert">La patente no figura actualmente en el inventario. Puede tener movimientos históricos.</div>') + `<div class="panel"><h2>Historial completo (${ev.length} movimientos)</h2>${timeline(ev)}</div>`;
+  out.innerHTML = (v ? `<div class="panel"><h2>Estado actual · ${esc(p)}</h2><p><b>Llaves:</b> ${badge(v.keys)} &nbsp; <b>Para taller:</b> ${badge(v.workshop)}</p><p><b>Observaciones:</b><br>${esc(v.observations || 'Sin observaciones')}</p></div>` : '<div class="alert">La patente no figura actualmente en el inventario. Puede tener movimientos históricos.</div>') + `<div class="panel"><h2>Historial completo (${ev.length} movimientos)</h2>${timeline(ev)}</div>`;
 };
-
 function download(blob, name) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; a.click(); URL.revokeObjectURL(u); }
-
 window.exportExcel = function() {
   const header = '<tr><th>Patente</th><th>Llaves físicas</th><th>Unidad para taller</th><th>Observaciones</th><th>Creación</th><th>Última actualización</th></tr>';
   const body = vehicles.map(v => `<tr><td>${esc(v.plate)}</td><td>${esc(v.keys)}</td><td>${esc(v.workshop)}</td><td>${esc(v.observations || '')}</td><td>${esc(v.createdAt || '')}</td><td>${esc(v.updatedAt || '')}</td></tr>`).join('');
@@ -337,9 +240,6 @@ loadCache();
 render();
 startListeners();
 </script>
-</body>
-</html>
-```[cite: 2]
 
 Si al probar **SWVR29** sigue sin guardar, abre **F12 → Console** y dime qué texto rojo aparece (o si el banner cambia a `FIREBASE · ERROR`).
 </html>
