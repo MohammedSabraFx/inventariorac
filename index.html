@@ -30,7 +30,8 @@ main { max-width:1200px; margin:0 auto; padding:18px 16px 40px; }
 h2 { font:700 25px/1.1 var(--condensed); margin:0 0 18px; }
 h3 { font:700 20px var(--condensed); margin:0 0 10px; }
 
-.tabs { display:flex; gap:28px; border-bottom:2px solid var(--line); margin-bottom:20px; overflow-x:auto; }
+.tabs { display:flex; gap:28px; border-bottom:2px solid var(--line); margin-bottom:20px; flex-wrap:wrap; }
+button.tab:focus-visible { outline-offset:-3px; }
 button.tab { background:none; color:var(--soft); border-radius:0; padding:10px 0 12px; margin-bottom:-2px; border-bottom:3px solid transparent; font-size:15px; white-space:nowrap; }
 button.tab.active { color:var(--ink); border-bottom-color:var(--orange); }
 .section { display:none; }
@@ -166,7 +167,7 @@ footer { text-align:center; font-size:12px; color:var(--soft); padding:20px; }
     </form>
   </div>
   <div class="panel">
-    <h2>Inventario actual</h2>
+    <h2 id="todayTitle">Inventario de hoy</h2>
     <div class="search-row">
       <input id="inventorySearch" placeholder="Buscar por patente u observación...">
       <button class="light" id="exportExcel" type="button">Exportar Excel</button>
@@ -182,23 +183,19 @@ footer { text-align:center; font-size:12px; color:var(--soft); padding:20px; }
 
 <section id="history" class="section">
   <div class="panel">
-    <h2>Historial de movimientos</h2>
+    <h2>Inventarios guardados</h2>
     <div class="search-row">
-      <input id="historySearch" placeholder="Buscar por patente o detalle...">
-      <input id="historyDate" type="date">
-      <select id="historyAction" style="max-width:180px">
-        <option value="">Todas las acciones</option>
-        <option value="CREACIÓN">Creación</option>
-        <option value="ACTUALIZACIÓN">Actualización</option>
-        <option value="ELIMINACIÓN">Eliminación</option>
-      </select>
-      <button class="light" id="exportDaily" type="button">Exportar CSV del día</button>
+      <input id="historyDate" type="date" aria-label="Fecha del inventario">
+      <button class="light" id="exportDay" type="button">Exportar Excel</button>
     </div>
-    <div class="actions" style="margin-top:0;margin-bottom:15px">
-      <button class="light small" id="historyGrouped" type="button">Agrupar por día</button>
-      <button class="light small" id="historyFlat" type="button">Vista plana</button>
+    <div id="dayList" class="actions" style="margin:0 0 18px"></div>
+    <h3 id="daySummary"></h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Patente</th><th>Llaves físicas</th><th>Unidad para taller</th><th>Observaciones</th><th>Última actualización</th></tr></thead>
+        <tbody id="historyTable"><tr><td colspan="5" class="empty">Cargando...</td></tr></tbody>
+      </table>
     </div>
-    <div id="historyList"><div class="empty">Cargando historial...</div></div>
   </div>
 </section>
 
@@ -216,31 +213,37 @@ footer { text-align:center; font-size:12px; color:var(--soft); padding:20px; }
 <footer>SIXT · CONTROL INTERNO DE INVENTARIO DE FLOTA</footer>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, setDoc, deleteDoc, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+// VISTA PREVIA: base de datos simulada en memoria
+const store = new Map();
+let listener = () => {};
+const emit = () => listener({ docs: [...store].map(([id, v]) => ({ id, data: () => v })) });
+const initializeApp = () => ({}), getFirestore = () => ({}), collection = () => ({});
+const doc = (db, col, id) => id;
+const serverTimestamp = () => new Date();
+const deleteDoc = async id => { store.delete(id); emit(); };
+const writeBatch = () => { const ops = []; return {
+  set: (id, v) => ops.push(() => store.set(id, v)),
+  delete: id => ops.push(() => store.delete(id)),
+  commit: async () => { ops.forEach(f => f()); emit(); }
+}; };
+const onSnapshot = (c, ok) => { listener = ok; setTimeout(emit, 100); };
+[[0,"ABCD12","Sí","No",""],[0,"FGHJ34","No","Sí","Rayón en puerta derecha"],[1,"ABCD12","Sí","No",""],[1,"KLMN56","Sí","Sí","Cambio de neumático"]]
+.forEach(([ago, plate, keys, workshop, observations]) => {
+  const d = new Date(); d.setDate(d.getDate() - ago);
+  const date = d.toLocaleDateString("en-CA");
+  store.set(date + "_" + plate, { date, plate, keys, workshop, observations, updatedAt: d });
+});
 
-const firebaseConfig = {
-  apiKey: "AIzaSyAjILgt2XvAHinza85kWq_gvo2kcGl5S_c",
-  authDomain: "inventario-tattersall.firebaseapp.com",
-  projectId: "inventario-tattersall",
-  storageBucket: "inventario-tattersall.firebasestorage.app",
-  messagingSenderId: "211962765873",
-  appId: "1:211962765873:web:a841a6dc25d808981deb10",
-  measurementId: "G-5VY6BM7PKF"
-};
+const firebaseConfig = {};
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const vehiclesCol = collection(db, "vehicles");
-const historyCol = collection(db, "history");
 
-let vehicles = [];
-let history = [];
+let records = [];   // unidades de todos los días
+let vehicles = [];  // unidades de hoy
 let firebaseReady = false;
-let vehiclesLoaded = false;
-let historyLoaded = false;
 let editingId = null;
-let groupedHistory = true;
 
 const $ = id => document.getElementById(id);
 
@@ -290,18 +293,30 @@ function pill(value) {
   const yes = value === "Sí";
   return `<span class="pill ${yes ? "yes" : "no"}">${esc(value || "No")}</span>`;
 }
-function checkReady() {
-  if (vehiclesLoaded && historyLoaded) {
-    firebaseReady = true;
-    setStatus("FIREBASE · EN LÍNEA", "online");
-    render();
-    renderHistory();
-    notify("Conectado a Firebase Firestore. Los cambios se sincronizan entre dispositivos.", "success");
-  }
+function today() {
+  return new Date().toLocaleDateString("en-CA");
 }
-async function eventAdd(action, plate, detail, oldData = null, newData = null) {
-  await addDoc(historyCol, { action, plate, detail, oldData, newData, createdAt: serverTimestamp(), createdAtLocal: new Date().toISOString() });
+let currentDay = today();
+function showDay(key) {
+  return key.split("-").reverse().join("-");
 }
+function refresh() {
+  vehicles = records.filter(r => r.date === currentDay);
+  $("todayTitle").textContent = "Inventario de hoy, " + showDay(currentDay);
+  render();
+  renderHistory();
+  if ($("lookupPlate").value) lookup();
+}
+function checkNewDay() {
+  if (today() === currentDay) return false;
+  currentDay = today();
+  resetForm();
+  refresh();
+  notify("Comenzó un nuevo día. El inventario anterior quedó en Historial.", "info");
+  return true;
+}
+setInterval(checkNewDay, 30000);
+document.addEventListener("visibilitychange", checkNewDay);
 
 $("vehicleForm").addEventListener("submit", async event => {
   event.preventDefault();
@@ -309,7 +324,12 @@ $("vehicleForm").addEventListener("submit", async event => {
   const plate = normalizePlate($("plate").value);
   if (!plate) { notify("Ingresa una patente válida.", "error"); return; }
 
+  if (checkNewDay()) return;
+
+  const id = currentDay + "_" + plate;
+  const old = vehicles.find(v => v.id === editingId);
   const data = {
+    date: currentDay,
     plate,
     keys: $("keys").value,
     workshop: $("workshop").value,
@@ -318,23 +338,18 @@ $("vehicleForm").addEventListener("submit", async event => {
     updatedAtLocal: new Date().toISOString()
   };
 
-  const existing = vehicles.find(v => v.id === (editingId || plate));
-  if (!editingId && existing) { notify("Esta patente ya existe en el inventario.", "error"); return; }
-  if (editingId && editingId !== plate && vehicles.some(v => v.id === plate)) { notify("Ya existe otra unidad con esa patente.", "error"); return; }
+  if (vehicles.some(v => v.plate === plate && v.id !== editingId)) {
+    notify("Esta patente ya está en el inventario de hoy.", "error");
+    return;
+  }
 
   $("saveButton").disabled = true;
   try {
-    if (editingId) {
-      const oldData = vehicles.find(v => v.id === editingId);
-      if (editingId !== plate) await deleteDoc(doc(db, "vehicles", editingId));
-      await setDoc(doc(db, "vehicles", plate), data);
-      await eventAdd("ACTUALIZACIÓN", plate, "Se actualizó la información de la unidad.", oldData || null, data);
-      notify("Unidad actualizada correctamente.", "success");
-    } else {
-      await setDoc(doc(db, "vehicles", plate), { ...data, createdAt: serverTimestamp(), createdAtLocal: new Date().toISOString() });
-      await eventAdd("CREACIÓN", plate, "Se registró una nueva unidad en el inventario.", null, data);
-      notify("Unidad registrada correctamente.", "success");
-    }
+    const batch = writeBatch(db);
+    if (old && old.id !== id) batch.delete(doc(db, "vehicles", old.id));
+    batch.set(doc(db, "vehicles", id), data);
+    await batch.commit();
+    notify(old ? "Unidad actualizada correctamente." : "Unidad registrada correctamente.", "success");
     resetForm();
   } catch (error) {
     console.error(error);
@@ -369,10 +384,9 @@ $("cancelEdit").addEventListener("click", resetForm);
 async function removeVehicle(id) {
   const vehicle = vehicles.find(v => v.id === id);
   if (!vehicle) return;
-  if (!confirm(`¿Estás seguro de eliminar la unidad ${vehicle.plate || id} del inventario?`)) return;
+  if (!confirm(`¿Estás seguro de eliminar la unidad ${vehicle.plate || id} del inventario de hoy?`)) return;
   try {
     await deleteDoc(doc(db, "vehicles", id));
-    await eventAdd("ELIMINACIÓN", vehicle.plate || id, "Se eliminó la unidad del inventario.", vehicle, null);
     if (editingId === id) resetForm();
     notify("Unidad eliminada correctamente.", "success");
   } catch (error) {
@@ -416,117 +430,68 @@ $("vehicleTable").addEventListener("click", event => {
 });
 $("inventorySearch").addEventListener("input", render);
 
-function historyDate(item) {
-  return dateValue(item.createdAt) || dateValue(item.createdAtLocal);
-}
-function byNewest(a, b) {
-  return (historyDate(b)?.getTime() || 0) - (historyDate(a)?.getTime() || 0);
+function byPlate(a, b) {
+  return (a.plate || "").localeCompare(b.plate || "");
 }
 function renderHistory() {
-  const search = $("historySearch").value.toLowerCase().trim();
-  const selectedDate = $("historyDate").value;
-  const action = $("historyAction").value;
-  const filtered = history.filter(item => {
-    const text = [item.plate, item.detail, item.action].join(" ").toLowerCase();
-    return text.includes(search) && (!action || item.action === action) && (!selectedDate || dateKey(historyDate(item)) === selectedDate);
-  }).sort(byNewest);
-  if (!filtered.length) {
-    $("historyList").innerHTML = `<div class="empty">No hay movimientos para mostrar.</div>`;
-    return;
-  }
-  const itemHtml = item => `
-    <div class="history-item">
-      <strong>${esc(item.action || "MOVIMIENTO")} · ${esc(item.plate || "Sin patente")}</strong>
-      <p>${esc(item.detail || "")}</p>
-      <p class="muted">${esc(formatDate(item.createdAt || item.createdAtLocal))}</p>
-    </div>`;
-  if (!groupedHistory) {
-    $("historyList").innerHTML = filtered.map(itemHtml).join("");
-    return;
-  }
-  const groups = {};
-  filtered.forEach(item => {
-    const key = dateKey(historyDate(item));
-    if (!groups[key]) groups[key] = [];
-    groups[key].push(item);
-  });
-  $("historyList").innerHTML = Object.entries(groups).map(([day, items]) => `
-    <div class="history-date">${esc(day)} · ${items.length} movimiento(s)</div>
-    ${items.map(itemHtml).join("")}`).join("");
+  const days = [...new Set(records.map(r => r.date))].sort().reverse();
+  if (!$("historyDate").value) $("historyDate").value = days[0] || currentDay;
+  const day = $("historyDate").value;
+  const list = records.filter(r => r.date === day).sort(byPlate);
+  $("dayList").innerHTML = days.map(d =>
+    `<button type="button" class="small ${d === day ? "" : "light"}" data-day="${esc(d)}">${esc(showDay(d))}</button>`).join("");
+  $("daySummary").textContent = `${showDay(day)}: ${list.length} unidades, ${list.filter(v => v.keys === "Sí").length} con llaves, ${list.filter(v => v.workshop === "Sí").length} para taller`;
+  $("historyTable").innerHTML = list.map(v => `
+    <tr>
+      <td class="plate">${esc(v.plate)}</td>
+      <td>${pill(v.keys)}</td>
+      <td>${pill(v.workshop)}</td>
+      <td>${esc(v.observations || "—")}</td>
+      <td>${esc(formatDate(v.updatedAt || v.updatedAtLocal))}</td>
+    </tr>`).join("") || `<tr><td colspan="5" class="empty">No hay inventario guardado en esta fecha.</td></tr>`;
 }
-$("historySearch").addEventListener("input", renderHistory);
 $("historyDate").addEventListener("change", renderHistory);
-$("historyAction").addEventListener("change", renderHistory);
-$("historyGrouped").addEventListener("click", () => { groupedHistory = true; renderHistory(); });
-$("historyFlat").addEventListener("click", () => { groupedHistory = false; renderHistory(); });
+$("dayList").addEventListener("click", event => {
+  const button = event.target.closest("[data-day]");
+  if (!button) return;
+  $("historyDate").value = button.dataset.day;
+  renderHistory();
+});
 
 function lookup() {
   const plate = normalizePlate($("lookupPlate").value);
   const result = $("lookupResult");
   if (!plate) { notify("Ingresa una patente para consultar.", "error"); return; }
-  const vehicle = vehicles.find(v => normalizePlate(v.plate || v.id) === plate);
-  const movements = history.filter(h => normalizePlate(h.plate) === plate).sort(byNewest);
-  const list = movements.map(h => `
-    <div class="history-item">
-      <strong>${esc(h.action)} · ${esc(formatDate(h.createdAt || h.createdAtLocal))}</strong>
-      <p>${esc(h.detail || "")}</p>
-    </div>`).join("");
+  const found = records.filter(r => normalizePlate(r.plate) === plate).sort((a,b) => b.date.localeCompare(a.date));
   result.classList.add("show");
-  if (!vehicle) {
-    result.innerHTML = `
-      <h3>Unidad no encontrada en el inventario actual</h3>
-      <p>Patente: <strong>${esc(plate)}</strong></p>
-      <p>Movimientos históricos: ${movements.length}</p>
-      ${list}`;
-    return;
-  }
-  result.innerHTML = `
-    <h3>Información de la unidad</h3>
-    <p><strong>Patente:</strong> ${esc(vehicle.plate || vehicle.id)}</p>
-    <p><strong>Llaves físicas:</strong> ${pill(vehicle.keys)}</p>
-    <p><strong>Unidad para taller:</strong> ${pill(vehicle.workshop)}</p>
-    <p><strong>Observaciones:</strong> ${esc(vehicle.observations || "Sin observaciones")}</p>
-    <p><strong>Última actualización:</strong> ${esc(formatDate(vehicle.updatedAt || vehicle.updatedAtLocal))}</p>
-    <hr>
-    <h3>Historial de esta patente (${movements.length})</h3>
-    ${list || "<p>No existen movimientos registrados.</p>"}`;
+  result.innerHTML = `<h3>${esc(plate)}: aparece en ${found.length} inventario(s)</h3>` + found.map(v => `
+    <div class="history-item">
+      <strong>${esc(showDay(v.date))}</strong>
+      <p>Llaves: ${pill(v.keys)} Taller: ${pill(v.workshop)}</p>
+      <p>${esc(v.observations || "Sin observaciones")}</p>
+    </div>`).join("");
 }
 $("lookupButton").addEventListener("click", lookup);
 $("lookupPlate").addEventListener("keydown", event => { if (event.key === "Enter") lookup(); });
 
-$("exportExcel").addEventListener("click", () => {
-  if (!vehicles.length) { notify("No hay unidades para exportar.", "error"); return; }
+function exportInventory(day) {
+  const list = records.filter(r => r.date === day).sort(byPlate);
+  if (!list.length) { notify("No hay unidades para exportar en esa fecha.", "error"); return; }
   if (!window.XLSX) { notify("No se pudo cargar el módulo de Excel.", "error"); return; }
-  const data = vehicles.map(v => ({
-    "Patente": v.plate || v.id,
+  const data = list.map(v => ({
+    "Fecha": showDay(v.date),
+    "Patente": v.plate,
     "Llaves físicas": v.keys || "",
     "Unidad para taller": v.workshop || "",
     "Observaciones": v.observations || "",
     "Última actualización": formatDate(v.updatedAt || v.updatedAtLocal)
   }));
-  const worksheet = XLSX.utils.json_to_sheet(data);
   const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, "Inventario");
-  XLSX.writeFile(workbook, "Inventario_SIXT_" + new Date().toISOString().slice(0,10) + ".xlsx");
-});
-
-$("exportDaily").addEventListener("click", () => {
-  const today = new Date().toLocaleDateString("en-CA");
-  const daily = history.filter(h => dateKey(historyDate(h)) === today);
-  if (!daily.length) { notify("No hay movimientos registrados para hoy.", "error"); return; }
-  const rows = [
-    ["Fecha", "Patente", "Acción", "Detalle"],
-    ...daily.map(h => [formatDate(h.createdAt || h.createdAtLocal), h.plate || "", h.action || "", h.detail || ""])
-  ];
-  const csv = rows.map(row => row.map(value => '"' + String(value ?? "").replace(/"/g, '""') + '"').join(";")).join("\r\n");
-  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "Historial_SIXT_" + today + ".csv";
-  link.click();
-  URL.revokeObjectURL(url);
-});
+  XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(data), "Inventario");
+  XLSX.writeFile(workbook, "Inventario_SIXT_" + day + ".xlsx");
+}
+$("exportExcel").addEventListener("click", () => exportInventory(currentDay));
+$("exportDay").addEventListener("click", () => exportInventory($("historyDate").value));
 
 document.querySelectorAll(".tab").forEach(button => {
   button.addEventListener("click", () => {
@@ -538,21 +503,20 @@ document.querySelectorAll(".tab").forEach(button => {
 });
 
 onSnapshot(vehiclesCol, snap => {
-  vehicles = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-  vehiclesLoaded = true;
-  checkReady();
-  render();
-}, error => setError(error));
-
-onSnapshot(historyCol, snap => {
-  history = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-  historyLoaded = true;
-  checkReady();
-  renderHistory();
-  if ($("lookupPlate").value) lookup();
+  records = snap.docs.map(d => {
+    const r = { id: d.id, ...d.data() };
+    r.plate = r.plate || d.id;
+    r.date = r.date || (dateValue(r.updatedAtLocal) ? dateKey(r.updatedAtLocal) : currentDay);
+    return r;
+  });
+  if (!firebaseReady) notify("Vista previa: nada de lo que hagas aquí se guarda.", "success");
+  firebaseReady = true;
+  setStatus("VISTA PREVIA · DATOS DE EJEMPLO", "online");
+  refresh();
 }, error => setError(error));
 
 setStatus("FIREBASE · CONECTANDO");
 </script>
 </body>
 </html>
+
