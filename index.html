@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -10,324 +11,268 @@
 <style>
 :root {
   --orange:#ff5f00;
-  --orange-soft:#fff3eb;
-  --ink:#111318;
-  --slate:#4b5563;
-  --muted:#6b7280;
-  --bg:#f3f5f8;
-  --surface:#ffffff;
-  --line:#e5e7eb;
-  --green:#15803d;
-  --green-bg:#dcfce7;
-  --red:#b91c1c;
-  --red-bg:#fee2e2;
-  --amber:#b45309;
-  --amber-bg:#fef3c7;
-  --radius:12px;
+  --black:#111;
+  --gray:#f2f2f2;
+  --border:#ddd;
+  --green:#16834a;
+  --red:#c62828;
 }
 * { box-sizing:border-box; }
 body {
   margin:0;
-  font-family:Inter,system-ui,-apple-system,Arial,sans-serif;
-  background:var(--bg);
-  color:var(--ink);
-  line-height:1.45;
+  font-family:Arial,Helvetica,sans-serif;
+  background:#f5f5f5;
+  color:#171717;
 }
 header {
-  background:var(--ink);
-  color:#fff;
-  padding:16px 20px;
-  border-bottom:4px solid var(--orange);
-  position:sticky;
-  top:0;
-  z-index:20;
+  background:#111;
+  color:white;
+  padding:20px;
+  border-bottom:5px solid var(--orange);
 }
 .header-inner {
-  max-width:1240px;
+  max-width:1200px;
   margin:auto;
   display:flex;
   justify-content:space-between;
   align-items:center;
-  gap:14px;
+  gap:15px;
   flex-wrap:wrap;
 }
 .logo {
-  font-size:26px;
+  font-size:25px;
   font-weight:900;
   letter-spacing:2px;
-  line-height:1;
 }
 .logo span { color:var(--orange); }
 .subtitle {
-  font-size:11px;
-  letter-spacing:1.2px;
-  color:#cbd5e1;
-  margin-top:4px;
-  text-transform:uppercase;
+  font-size:12px;
+  color:#ccc;
+  margin-top:5px;
 }
 .status {
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
   font-size:12px;
-  font-weight:700;
-  padding:8px 13px;
-  border-radius:999px;
-  background:#262b36;
-  color:#f8fafc;
+  font-weight:bold;
+  padding:9px 12px;
+  border-radius:4px;
+  background:#333;
 }
-.status::before {
-  content:"";
-  width:8px;
-  height:8px;
-  border-radius:50%;
-  background:#f59e0b;
-}
-.status.online { background:#103b28; color:#bbf7d0; }
-.status.online::before { background:#22c55e; }
-.status.error { background:#451518; color:#fecaca; }
-.status.error::before { background:#ef4444; }
-
+.status.online { background:#145c37; }
+.status.error { background:#8e2222; }
 main {
-  max-width:1240px;
-  margin:22px auto;
-  padding:0 16px 48px;
+  max-width:1200px;
+  margin:25px auto;
+  padding:0 15px 40px;
 }
 .panel {
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:var(--radius);
-  padding:20px 22px;
+  background:white;
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:20px;
   margin-bottom:18px;
-  box-shadow:0 4px 18px rgba(17,24,39,.04);
+  box-shadow:0 2px 5px #00000008;
 }
-.panel-head {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  flex-wrap:wrap;
-  margin-bottom:16px;
+h2 {
+  font-size:18px;
+  margin:0 0 18px;
 }
-h2 { font-size:18px; margin:0; font-weight:800; }
-h3 { font-size:15px; margin:0 0 10px; font-weight:700; }
-
+h3 {
+  font-size:15px;
+  margin:0 0 12px;
+}
 .tabs {
   display:flex;
   gap:8px;
   flex-wrap:wrap;
   margin-bottom:18px;
-  background:#e9edf3;
-  padding:5px;
-  border-radius:10px;
 }
 .tab {
-  border:0;
-  background:transparent;
-  color:var(--slate);
-  padding:10px 16px;
+  border:1px solid #ccc;
+  background:white;
+  padding:12px 18px;
   cursor:pointer;
-  border-radius:7px;
-  font-weight:700;
-  font-size:13px;
-  transition:.15s;
+  border-radius:5px;
+  font-weight:bold;
 }
-.tab:hover { color:var(--ink); background:rgba(255,255,255,.65); }
-.tab.active { background:var(--ink); color:#fff; }
-
+.tab.active {
+  background:#111;
+  color:white;
+  border-color:#111;
+}
 .section { display:none; }
 .section.active { display:block; }
-
+.form-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
+}
+.field {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.field.full { grid-column:1/-1; }
+label {
+  font-size:12px;
+  font-weight:bold;
+}
+input,select,textarea {
+  width:100%;
+  border:1px solid #ccc;
+  padding:11px;
+  border-radius:5px;
+  font-size:14px;
+  background:white;
+}
+textarea {
+  min-height:75px;
+  resize:vertical;
+}
+button {
+  border:0;
+  border-radius:5px;
+  padding:11px 15px;
+  font-weight:bold;
+  cursor:pointer;
+  background:#222;
+  color:white;
+}
+button:hover { opacity:.88; }
+button.primary { background:var(--orange); color:white; }
+button.danger { background:var(--red); }
+button.success { background:var(--green); }
+button.light {
+  background:#eee;
+  color:#222;
+  border:1px solid #ccc;
+}
+button.small {
+  padding:7px 9px;
+  font-size:11px;
+}
+.actions {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:16px;
+}
 .stats {
   display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-columns:repeat(3,minmax(0,1fr));
   gap:12px;
   margin-bottom:18px;
 }
 .stat {
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-left:4px solid var(--ink);
-  border-radius:var(--radius);
-  padding:16px 18px;
-}
-.stat.accent { border-left-color:var(--orange); }
-.stat.ok { border-left-color:var(--green); }
-.stat.warn { border-left-color:var(--red); }
-.stat span {
-  display:block;
-  font-size:11px;
-  font-weight:700;
-  text-transform:uppercase;
-  letter-spacing:.6px;
-  color:var(--muted);
+  background:#111;
+  color:white;
+  padding:17px;
+  border-radius:7px;
 }
 .stat strong {
   display:block;
-  font-size:28px;
-  margin-top:6px;
-  color:var(--ink);
+  font-size:25px;
+  margin-top:7px;
 }
-
-.form-grid {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:14px;
+.stat span {
+  color:#ccc;
+  font-size:11px;
+  text-transform:uppercase;
 }
-.field { display:flex; flex-direction:column; gap:6px; }
-.field.full { grid-column:1/-1; }
-label { font-size:12px; font-weight:700; color:var(--slate); }
-input,select,textarea {
-  width:100%;
-  border:1px solid #d1d5db;
-  padding:10px 12px;
-  border-radius:8px;
-  font-size:14px;
-  background:#fff;
-  color:var(--ink);
-}
-input:focus,select:focus,textarea:focus {
-  outline:none;
-  border-color:var(--orange);
-  box-shadow:0 0 0 3px var(--orange-soft);
-}
-#plate { text-transform:uppercase; font-weight:700; letter-spacing:1px; }
-textarea { min-height:76px; resize:vertical; }
-
-button {
-  border:0;
-  border-radius:8px;
-  padding:10px 15px;
-  font-weight:700;
-  font-size:13px;
-  cursor:pointer;
-  background:var(--ink);
-  color:#fff;
-  transition:.15s;
-}
-button:hover:not(:disabled) { filter:brightness(1.06); }
-button:disabled { opacity:.55; cursor:not-allowed; }
-button.primary { background:var(--orange); color:#fff; }
-button.danger { background:var(--red); color:#fff; }
-button.light { background:#f3f4f6; color:var(--ink); border:1px solid #d1d5db; }
-button.light.active { background:var(--ink); color:#fff; border-color:var(--ink); }
-button.small { padding:6px 10px; font-size:12px; }
-
-.actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
-.toolbar {
-  display:grid;
-  grid-template-columns:1fr auto auto auto;
-  gap:10px;
-  margin-bottom:14px;
-  align-items:center;
-}
-.history-toolbar {
-  display:grid;
-  grid-template-columns:1fr 170px 180px auto auto;
-  gap:10px;
-  margin-bottom:12px;
-  align-items:center;
-}
-
 .table-wrap {
   overflow-x:auto;
-  border:1px solid var(--line);
-  border-radius:10px;
+  width:100%;
 }
-table { width:100%; border-collapse:collapse; min-width:740px; }
+table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:700px;
+}
 th,td {
   text-align:left;
-  padding:12px;
-  border-bottom:1px solid var(--line);
-  font-size:13px;
+  padding:12px 10px;
+  border-bottom:1px solid #eee;
+  font-size:12px;
   vertical-align:middle;
 }
 th {
-  background:#f8fafc;
-  color:var(--slate);
+  background:#f4f4f4;
   font-size:11px;
-  font-weight:800;
   text-transform:uppercase;
-  letter-spacing:.5px;
 }
-tbody tr:hover { background:#fafafa; }
-tbody tr:last-child td { border-bottom:0; }
-
-.plate { font-weight:800; letter-spacing:.8px; font-family:ui-monospace,Consolas,monospace; }
+.plate {
+  font-weight:bold;
+  letter-spacing:1px;
+}
 .pill {
-  display:inline-flex;
-  align-items:center;
-  padding:4px 10px;
-  border-radius:999px;
-  font-size:11px;
-  font-weight:700;
+  display:inline-block;
+  padding:5px 8px;
+  border-radius:20px;
+  font-size:10px;
+  font-weight:bold;
 }
-.yes { background:var(--green-bg); color:var(--green); }
-.no { background:var(--red-bg); color:var(--red); }
-.tag-create { background:var(--green-bg); color:var(--green); }
-.tag-update { background:var(--amber-bg); color:var(--amber); }
-.tag-delete { background:var(--red-bg); color:var(--red); }
-.muted { color:var(--muted); }
-
+.yes { background:#e1f3e8; color:#176b3b; }
+.no { background:#fde8e8; color:#a32121; }
+.muted { color:#777; }
 .notice {
-  padding:12px 16px;
-  border-radius:10px;
-  margin-bottom:16px;
+  padding:12px;
+  border-radius:5px;
+  margin-bottom:15px;
   font-size:13px;
-  font-weight:600;
   display:none;
-  border:1px solid transparent;
 }
 .notice.show { display:block; }
-.notice.error { background:var(--red-bg); color:var(--red); border-color:#fecaca; }
-.notice.success { background:var(--green-bg); color:var(--green); border-color:#bbf7d0; }
-.notice.info { background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; }
-.empty { text-align:center; padding:32px 16px; color:var(--muted); font-size:13px; }
-
+.notice.error { background:#fde8e8; color:#a32121; }
+.notice.success { background:#e1f3e8; color:#176b3b; }
+.notice.info { background:#e8f1fc; color:#174e86; }
+.empty {
+  text-align:center;
+  padding:30px;
+  color:#888;
+}
+.search-row {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:15px;
+}
+.search-row input { flex:1; min-width:180px; }
 .result-box {
-  background:#f8fafc;
-  border:1px solid var(--line);
-  padding:18px;
-  border-radius:10px;
+  background:#f6f6f6;
+  padding:15px;
+  border-radius:6px;
   margin-top:12px;
   display:none;
 }
 .result-box.show { display:block; }
-.history-date {
-  font-size:12px;
-  color:var(--slate);
-  margin:18px 0 8px;
-  font-weight:800;
-  text-transform:uppercase;
-  letter-spacing:.5px;
-}
 .history-item {
-  border:1px solid var(--line);
-  border-left:4px solid var(--orange);
-  border-radius:8px;
-  padding:11px 14px;
-  margin:8px 0;
-  background:#fff;
+  border-left:3px solid var(--orange);
+  padding:10px 13px;
+  margin:10px 0;
+  background:#fafafa;
 }
-.history-item-top {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:8px;
-  flex-wrap:wrap;
+.history-item strong { font-size:12px; }
+.history-item p {
+  font-size:12px;
+  margin:5px 0;
 }
-.history-item p { font-size:13px; margin:6px 0 0; }
-footer { text-align:center; font-size:12px; color:var(--muted); padding:20px; }
-
-@media(max-width:900px) {
-  .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .form-grid { grid-template-columns:1fr 1fr; }
-  .toolbar,.history-toolbar { grid-template-columns:1fr 1fr; }
+.history-date {
+  font-size:11px;
+  color:#777;
+  margin:15px 0 5px;
+  font-weight:bold;
 }
-@media(max-width:600px) {
-  .stats,.form-grid,.toolbar,.history-toolbar { grid-template-columns:1fr; }
+footer {
+  text-align:center;
+  font-size:11px;
+  color:#888;
+  padding:20px;
+}
+@media(max-width:650px) {
+  .form-grid { grid-template-columns:1fr; }
   .field.full { grid-column:auto; }
-  .panel { padding:15px; }
+  .stats { grid-template-columns:1fr; }
+  .tab { flex:1; padding:10px 7px; font-size:11px; }
+  .panel { padding:14px; }
 }
 </style>
 </head>
@@ -338,9 +283,9 @@ footer { text-align:center; font-size:12px; color:var(--muted); padding:20px; }
   <div class="header-inner">
     <div>
       <div class="logo">SIXT<span>.</span></div>
-      <div class="subtitle">Control de inventario de flota</div>
+      <div class="subtitle">CONTROL DE INVENTARIO DE FLOTA</div>
     </div>
-    <div id="syncStatus" class="status">Firebase · Conectando</div>
+    <div id="syncStatus" class="status">FIREBASE · CONECTANDO</div>
   </div>
 </header>
 
@@ -358,17 +303,13 @@ footer { text-align:center; font-size:12px; color:var(--muted); padding:20px; }
 <section id="inventory" class="section active">
 
   <div class="stats">
-    <div class="stat accent">
+    <div class="stat">
       <span>Total de unidades</span>
       <strong id="totalVehicles">0</strong>
     </div>
-    <div class="stat ok">
+    <div class="stat">
       <span>Con llaves físicas</span>
       <strong id="withKeys">0</strong>
-    </div>
-    <div class="stat warn">
-      <span>Sin llaves físicas</span>
-      <strong id="withoutKeys">0</strong>
     </div>
     <div class="stat">
       <span>Unidades para taller</span>
@@ -377,12 +318,11 @@ footer { text-align:center; font-size:12px; color:var(--muted); padding:20px; }
   </div>
 
   <div class="panel">
-    <div class="panel-head">
-      <h2 id="formTitle">Registrar unidad</h2>
-    </div>
+    <h2 id="formTitle">Registrar unidad</h2>
 
     <form id="vehicleForm">
       <div class="form-grid">
+
         <div class="field">
           <label for="plate">Patente</label>
           <input id="plate" maxlength="10" placeholder="Ej: ABCD12" required>
@@ -406,8 +346,9 @@ footer { text-align:center; font-size:12px; color:var(--muted); padding:20px; }
 
         <div class="field full">
           <label for="observations">Observaciones</label>
-          <textarea id="observations" placeholder="Daños, faltantes, documentación pendiente, accesorios..."></textarea>
+          <textarea id="observations" placeholder="Ingrese observaciones de la unidad..."></textarea>
         </div>
+
       </div>
 
       <div class="actions">
@@ -418,24 +359,11 @@ footer { text-align:center; font-size:12px; color:var(--muted); padding:20px; }
   </div>
 
   <div class="panel">
-    <div class="panel-head">
-      <h2>Inventario actual</h2>
-      <button class="primary small" id="exportExcel" type="button">Exportar Excel</button>
-    </div>
+    <h2>Inventario actual</h2>
 
-    <div class="toolbar">
+    <div class="search-row">
       <input id="inventorySearch" placeholder="Buscar por patente u observación...">
-      <select id="filterKeys">
-        <option value="">Llaves: todas</option>
-        <option value="Sí">Con llaves</option>
-        <option value="No">Sin llaves</option>
-      </select>
-      <select id="filterWorkshop">
-        <option value="">Taller: todos</option>
-        <option value="Sí">Para taller</option>
-        <option value="No">Operativas</option>
-      </select>
-      <button class="light" id="clearInventoryFilters" type="button">Limpiar</button>
+      <button class="light" id="exportExcel" type="button">Exportar Excel</button>
     </div>
 
     <div class="table-wrap">
@@ -461,25 +389,23 @@ footer { text-align:center; font-size:12px; color:var(--muted); padding:20px; }
 <!-- HISTORIAL -->
 <section id="history" class="section">
   <div class="panel">
-    <div class="panel-head">
-      <h2>Historial de movimientos</h2>
-      <div class="actions" style="margin:0">
-        <button class="light small active" id="historyGrouped" type="button">Agrupar por día</button>
-        <button class="light small" id="historyFlat" type="button">Vista plana</button>
-      </div>
-    </div>
+    <h2>Historial de movimientos</h2>
 
-    <div class="history-toolbar">
+    <div class="search-row">
       <input id="historySearch" placeholder="Buscar por patente o detalle...">
       <input id="historyDate" type="date">
-      <select id="historyAction">
+      <select id="historyAction" style="max-width:180px">
         <option value="">Todas las acciones</option>
         <option value="CREACIÓN">Creación</option>
         <option value="ACTUALIZACIÓN">Actualización</option>
         <option value="ELIMINACIÓN">Eliminación</option>
       </select>
-      <button class="light" id="clearHistoryFilters" type="button">Limpiar</button>
-      <button class="light" id="exportDaily" type="button">CSV del día</button>
+      <button class="light" id="exportDaily" type="button">Exportar CSV del día</button>
+    </div>
+
+    <div class="actions" style="margin-top:0;margin-bottom:15px">
+      <button class="light small" id="historyGrouped" type="button">Agrupar por día</button>
+      <button class="light small" id="historyFlat" type="button">Vista plana</button>
     </div>
 
     <div id="historyList">
@@ -492,8 +418,8 @@ footer { text-align:center; font-size:12px; color:var(--muted); padding:20px; }
 <section id="lookup" class="section">
   <div class="panel">
     <h2>Consultar unidad por patente</h2>
-    <div class="toolbar" style="grid-template-columns:1fr auto">
-      <input id="lookupPlate" placeholder="Ingrese patente (ej: ABCD12)">
+    <div class="search-row">
+      <input id="lookupPlate" placeholder="Ingrese patente">
       <button class="primary" id="lookupButton" type="button">Consultar</button>
     </div>
     <div id="lookupResult" class="result-box"></div>
@@ -503,15 +429,25 @@ footer { text-align:center; font-size:12px; color:var(--muted); padding:20px; }
 </main>
 
 <footer>
-  SIXT · Control interno de inventario de flota
+  SIXT · CONTROL INTERNO DE INVENTARIO DE FLOTA
 </footer>
 
 <script type="module">
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
 import {
-  getFirestore, collection, doc, setDoc, deleteDoc, addDoc,
-  onSnapshot, serverTimestamp
+  getFirestore,
+  collection,
+  doc,
+  setDoc,
+  deleteDoc,
+  addDoc,
+  onSnapshot,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* CONFIGURACIÓN FIREBASE */
 
 const firebaseConfig = {
   apiKey: "AIzaSyAjILgt2XvAHinza85kWq_gvo2kcGl5S_c",
@@ -523,10 +459,15 @@ const firebaseConfig = {
   measurementId: "G-5VY6BM7PKF"
 };
 
+/* INICIALIZACIÓN */
+
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+
 const vehiclesCol = collection(db, "vehicles");
 const historyCol = collection(db, "history");
+
+/* VARIABLES */
 
 let vehicles = [];
 let history = [];
@@ -538,9 +479,15 @@ let groupedHistory = true;
 
 const $ = id => document.getElementById(id);
 
+/* UTILIDADES */
+
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&","<":"<",">":">",'"':""","'":"'"
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   })[char]);
 }
 
@@ -552,8 +499,11 @@ function notify(message, type = "info") {
   const box = $("notice");
   box.textContent = message;
   box.className = "notice show " + type;
+
   window.clearTimeout(notify.timer);
-  notify.timer = window.setTimeout(() => { box.className = "notice"; }, 5000);
+  notify.timer = window.setTimeout(() => {
+    box.className = "notice";
+  }, 5000);
 }
 
 function setStatus(text, type = "") {
@@ -564,28 +514,47 @@ function setStatus(text, type = "") {
 
 function setError(error) {
   console.error("FIREBASE ERROR:", error);
+
   firebaseReady = false;
-  setStatus("Firebase · Error", "error");
-  notify("No se pudo conectar con Firestore: " + (error?.message || error?.code || "Error desconocido"), "error");
+  setStatus("FIREBASE · ERROR", "error");
+
+  notify(
+    "No se pudo conectar con Firestore: " +
+    (error?.message || error?.code || "Error desconocido"),
+    "error"
+  );
 }
 
 function dateValue(value) {
   if (!value) return null;
-  if (typeof value.toDate === "function") return value.toDate();
+
+  if (typeof value.toDate === "function") {
+    return value.toDate();
+  }
+
   if (value instanceof Date) return value;
+
   if (typeof value === "number") return new Date(value);
+
   const parsed = new Date(value);
   return isNaN(parsed.getTime()) ? null : parsed;
 }
 
 function formatDate(value) {
   const date = dateValue(value);
-  return date ? date.toLocaleString("es-CL", { dateStyle:"short", timeStyle:"short" }) : "—";
+  if (!date) return "—";
+
+  return date.toLocaleString("es-CL", {
+    dateStyle: "short",
+    timeStyle: "short"
+  });
 }
 
 function dateKey(value) {
   const date = dateValue(value);
-  return date ? date.toLocaleDateString("en-CA") : "Sin fecha";
+  if (!date) return "Sin fecha";
+
+  return date.toLocaleDateString("en-CA");
 }
 
 function pill(value) {
@@ -593,38 +562,46 @@ function pill(value) {
   return `<span class="pill ${yes ? "yes" : "no"}">${esc(value || "No")}</span>`;
 }
 
-function actionBadge(action) {
-  const cls = action === "CREACIÓN" ? "tag-create" : action === "ELIMINACIÓN" ? "tag-delete" : "tag-update";
-  return `<span class="pill ${cls}">${esc(action || "MOVIMIENTO")}</span>`;
-}
-
 function checkReady() {
   if (vehiclesLoaded && historyLoaded) {
     firebaseReady = true;
-    setStatus("Firebase · En línea", "online");
+    setStatus("FIREBASE · EN LÍNEA", "online");
     render();
     renderHistory();
+    notify("Conectado a Firebase Firestore. Los cambios se sincronizan entre dispositivos.", "success");
   }
 }
 
+/* REGISTRO DE HISTORIAL */
+
 async function eventAdd(action, plate, detail, oldData = null, newData = null) {
   await addDoc(historyCol, {
-    action, plate, detail, oldData, newData,
+    action,
+    plate,
+    detail,
+    oldData,
+    newData,
     createdAt: serverTimestamp(),
     createdAtLocal: new Date().toISOString()
   });
 }
 
-$("plate").addEventListener("input", () => {
-  $("plate").value = normalizePlate($("plate").value);
-});
+/* FORMULARIO */
 
 $("vehicleForm").addEventListener("submit", async event => {
   event.preventDefault();
-  if (!firebaseReady) return notify("Espera a que Firebase esté conectado.", "error");
+
+  if (!firebaseReady) {
+    notify("Espera a que Firebase esté conectado.", "error");
+    return;
+  }
 
   const plate = normalizePlate($("plate").value);
-  if (!plate) return notify("Ingresa una patente válida.", "error");
+
+  if (!plate) {
+    notify("Ingresa una patente válida.", "error");
+    return;
+  }
 
   const data = {
     plate,
@@ -635,31 +612,60 @@ $("vehicleForm").addEventListener("submit", async event => {
     updatedAtLocal: new Date().toISOString()
   };
 
-  if (!editingId && vehicles.some(v => v.id === plate)) {
-    return notify("Esta patente ya existe en el inventario.", "error");
+  const existing = vehicles.find(v => v.id === (editingId || plate));
+
+  if (!editingId && existing) {
+    notify("Esta patente ya existe en el inventario.", "error");
+    return;
   }
+
   if (editingId && editingId !== plate && vehicles.some(v => v.id === plate)) {
-    return notify("Ya existe otra unidad con esa patente.", "error");
+    notify("Ya existe otra unidad con esa patente.", "error");
+    return;
   }
 
   $("saveButton").disabled = true;
+
   try {
     if (editingId) {
       const oldData = vehicles.find(v => v.id === editingId);
-      if (editingId !== plate) await deleteDoc(doc(db, "vehicles", editingId));
+
+      if (editingId !== plate) {
+        await deleteDoc(doc(db, "vehicles", editingId));
+      }
+
       await setDoc(doc(db, "vehicles", plate), data);
-      await eventAdd("ACTUALIZACIÓN", plate, "Se actualizó la información de la unidad.", oldData || null, data);
+
+      await eventAdd(
+        "ACTUALIZACIÓN",
+        plate,
+        "Se actualizó la información de la unidad.",
+        oldData || null,
+        data
+      );
+
       notify("Unidad actualizada correctamente.", "success");
+
     } else {
       await setDoc(doc(db, "vehicles", plate), {
         ...data,
         createdAt: serverTimestamp(),
         createdAtLocal: new Date().toISOString()
       });
-      await eventAdd("CREACIÓN", plate, "Se registró una nueva unidad en el inventario.", null, data);
+
+      await eventAdd(
+        "CREACIÓN",
+        plate,
+        "Se registró una nueva unidad en el inventario.",
+        null,
+        data
+      );
+
       notify("Unidad registrada correctamente.", "success");
     }
+
     resetForm();
+
   } catch (error) {
     console.error(error);
     notify("No se pudo guardar: " + error.message, "error");
@@ -668,18 +674,24 @@ $("vehicleForm").addEventListener("submit", async event => {
   }
 });
 
+/* EDITAR */
+
 function editVehicle(id) {
   const vehicle = vehicles.find(v => v.id === id);
   if (!vehicle) return;
+
   editingId = id;
+
   $("plate").value = vehicle.plate || vehicle.id;
   $("keys").value = vehicle.keys || "No";
   $("workshop").value = vehicle.workshop || "No";
   $("observations").value = vehicle.observations || "";
-  $("formTitle").textContent = `Editar unidad · ${vehicle.plate || id}`;
+
+  $("formTitle").textContent = "Editar unidad";
   $("saveButton").textContent = "Guardar cambios";
   $("cancelEdit").style.display = "inline-block";
-  window.scrollTo({ top:0, behavior:"smooth" });
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function resetForm() {
@@ -689,45 +701,63 @@ function resetForm() {
   $("saveButton").textContent = "Guardar unidad";
   $("cancelEdit").style.display = "none";
 }
+
 $("cancelEdit").addEventListener("click", resetForm);
+
+/* ELIMINAR */
 
 async function removeVehicle(id) {
   const vehicle = vehicles.find(v => v.id === id);
   if (!vehicle) return;
-  if (!confirm(`¿Eliminar la unidad ${vehicle.plate || id} del inventario?`)) return;
+
+  const confirmed = confirm(
+    `¿Estás seguro de eliminar la unidad ${vehicle.plate || id} del inventario?`
+  );
+
+  if (!confirmed) return;
 
   try {
     await deleteDoc(doc(db, "vehicles", id));
-    await eventAdd("ELIMINACIÓN", vehicle.plate || id, "Se eliminó la unidad del inventario.", vehicle, null);
+
+    await eventAdd(
+      "ELIMINACIÓN",
+      vehicle.plate || id,
+      "Se eliminó la unidad del inventario.",
+      vehicle,
+      null
+    );
+
     if (editingId === id) resetForm();
+
     notify("Unidad eliminada correctamente.", "success");
+
   } catch (error) {
     console.error(error);
     notify("No se pudo eliminar: " + error.message, "error");
   }
 }
 
+/* INVENTARIO */
+
 function render() {
   const search = $("inventorySearch").value.toLowerCase().trim();
-  const fKeys = $("filterKeys").value;
-  const fWorkshop = $("filterWorkshop").value;
-
-  const total = vehicles.length;
-  const withKeys = vehicles.filter(v => v.keys === "Sí").length;
-  $("totalVehicles").textContent = total;
-  $("withKeys").textContent = withKeys;
-  $("withoutKeys").textContent = Math.max(0, total - withKeys);
-  $("workshopVehicles").textContent = vehicles.filter(v => v.workshop === "Sí").length;
 
   const filtered = vehicles.filter(v => {
-    const text = [v.plate, v.observations].join(" ").toLowerCase();
-    return (!search || text.includes(search))
-      && (!fKeys || v.keys === fKeys)
-      && (!fWorkshop || v.workshop === fWorkshop);
+    const text = [
+      v.plate,
+      v.observations
+    ].join(" ").toLowerCase();
+
+    return text.includes(search);
   });
 
+  $("totalVehicles").textContent = vehicles.length;
+  $("withKeys").textContent = vehicles.filter(v => v.keys === "Sí").length;
+  $("workshopVehicles").textContent = vehicles.filter(v => v.workshop === "Sí").length;
+
   if (!filtered.length) {
-    $("vehicleTable").innerHTML = `<tr><td colspan="6" class="empty">No hay unidades para mostrar.</td></tr>`;
+    $("vehicleTable").innerHTML =
+      `<tr><td colspan="6" class="empty">No hay unidades para mostrar.</td></tr>`;
     return;
   }
 
@@ -753,22 +783,18 @@ function render() {
 $("vehicleTable").addEventListener("click", event => {
   const editButton = event.target.closest("[data-edit]");
   const deleteButton = event.target.closest("[data-delete]");
+
   if (editButton) editVehicle(editButton.dataset.edit);
   if (deleteButton) removeVehicle(deleteButton.dataset.delete);
 });
 
 $("inventorySearch").addEventListener("input", render);
-$("filterKeys").addEventListener("change", render);
-$("filterWorkshop").addEventListener("change", render);
-$("clearInventoryFilters").addEventListener("click", () => {
-  $("inventorySearch").value = "";
-  $("filterKeys").value = "";
-  $("filterWorkshop").value = "";
-  render();
-});
+
+/* HISTORIAL */
 
 function historyDate(item) {
-  return dateValue(item.createdAt) || dateValue(item.createdAtLocal);
+  return dateValue(item.createdAt) ||
+    dateValue(item.createdAtLocal);
 }
 
 function renderHistory() {
@@ -777,24 +803,33 @@ function renderHistory() {
   const action = $("historyAction").value;
 
   const filtered = history.filter(item => {
-    const text = [item.plate, item.detail, item.action].join(" ").toLowerCase();
-    return (!search || text.includes(search))
-      && (!action || item.action === action)
-      && (!selectedDate || dateKey(historyDate(item)) === selectedDate);
-  }).sort((a,b) => (historyDate(b)?.getTime() || 0) - (historyDate(a)?.getTime() || 0));
+    const text = [
+      item.plate,
+      item.detail,
+      item.action
+    ].join(" ").toLowerCase();
+
+    const matchesSearch = text.includes(search);
+    const matchesAction = !action || item.action === action;
+    const matchesDate = !selectedDate || dateKey(historyDate(item)) === selectedDate;
+
+    return matchesSearch && matchesAction && matchesDate;
+  }).sort((a,b) => {
+    return (historyDate(b)?.getTime() || 0) -
+           (historyDate(a)?.getTime() || 0);
+  });
 
   if (!filtered.length) {
-    $("historyList").innerHTML = `<div class="empty">No hay movimientos para mostrar.</div>`;
+    $("historyList").innerHTML =
+      `<div class="empty">No hay movimientos para mostrar.</div>`;
     return;
   }
 
   const itemHtml = item => `
     <div class="history-item">
-      <div class="history-item-top">
-        <div>${actionBadge(item.action)} <strong class="plate" style="margin-left:6px">${esc(item.plate || "Sin patente")}</strong></div>
-        <span class="muted" style="font-size:12px">${esc(formatDate(item.createdAt || item.createdAtLocal))}</span>
-      </div>
+      <strong>${esc(item.action || "MOVIMIENTO")} · ${esc(item.plate || "Sin patente")}</strong>
       <p>${esc(item.detail || "")}</p>
+      <p class="muted">${esc(formatDate(item.createdAt || item.createdAtLocal))}</p>
     </div>
   `;
 
@@ -804,9 +839,11 @@ function renderHistory() {
   }
 
   const groups = {};
+
   filtered.forEach(item => {
     const key = dateKey(historyDate(item));
-    (groups[key] = groups[key] || []).push(item);
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(item);
   });
 
   $("historyList").innerHTML = Object.entries(groups).map(([day, items]) => `
@@ -818,43 +855,49 @@ function renderHistory() {
 $("historySearch").addEventListener("input", renderHistory);
 $("historyDate").addEventListener("change", renderHistory);
 $("historyAction").addEventListener("change", renderHistory);
-$("clearHistoryFilters").addEventListener("click", () => {
-  $("historySearch").value = "";
-  $("historyDate").value = "";
-  $("historyAction").value = "";
-  renderHistory();
-});
 
 $("historyGrouped").addEventListener("click", () => {
   groupedHistory = true;
-  $("historyGrouped").classList.add("active");
-  $("historyFlat").classList.remove("active");
   renderHistory();
 });
+
 $("historyFlat").addEventListener("click", () => {
   groupedHistory = false;
-  $("historyFlat").classList.add("active");
-  $("historyGrouped").classList.remove("active");
   renderHistory();
 });
+
+/* CONSULTAR PATENTE */
 
 function lookup() {
   const plate = normalizePlate($("lookupPlate").value);
   const result = $("lookupResult");
-  if (!plate) return notify("Ingresa una patente para consultar.", "error");
 
-  const vehicle = vehicles.find(v => normalizePlate(v.plate || v.id) === plate);
-  const movements = history.filter(h => normalizePlate(h.plate) === plate)
-    .sort((a,b) => (historyDate(b)?.getTime() || 0) - (historyDate(a)?.getTime() || 0));
+  if (!plate) {
+    notify("Ingresa una patente para consultar.", "error");
+    return;
+  }
+
+  const vehicle = vehicles.find(v =>
+    normalizePlate(v.plate || v.id) === plate
+  );
+
+  const movements = history
+    .filter(h => normalizePlate(h.plate) === plate)
+    .sort((a,b) =>
+      (historyDate(b)?.getTime() || 0) -
+      (historyDate(a)?.getTime() || 0)
+    );
 
   result.classList.add("show");
+
   if (!vehicle) {
     result.innerHTML = `
       <h3>Unidad no encontrada en el inventario actual</h3>
-      <p>Patente: <strong class="plate">${esc(plate)}</strong> · Movimientos: ${movements.length}</p>
+      <p>Patente: <strong>${esc(plate)}</strong></p>
+      <p>Movimientos históricos: ${movements.length}</p>
       ${movements.map(h => `
         <div class="history-item">
-          <div class="history-item-top">${actionBadge(h.action)}<span class="muted" style="font-size:12px">${esc(formatDate(h.createdAt || h.createdAtLocal))}</span></div>
+          <strong>${esc(h.action)} · ${esc(formatDate(h.createdAt || h.createdAtLocal))}</strong>
           <p>${esc(h.detail || "")}</p>
         </div>
       `).join("")}
@@ -864,27 +907,39 @@ function lookup() {
 
   result.innerHTML = `
     <h3>Información de la unidad</h3>
-    <p><strong>Patente:</strong> <span class="plate">${esc(vehicle.plate || vehicle.id)}</span></p>
-    <p><strong>Llaves físicas:</strong> ${pill(vehicle.keys)}   <strong>Taller:</strong> ${pill(vehicle.workshop)}</p>
+    <p><strong>Patente:</strong> ${esc(vehicle.plate || vehicle.id)}</p>
+    <p><strong>Llaves físicas:</strong> ${pill(vehicle.keys)}</p>
+    <p><strong>Unidad para taller:</strong> ${pill(vehicle.workshop)}</p>
     <p><strong>Observaciones:</strong> ${esc(vehicle.observations || "Sin observaciones")}</p>
     <p><strong>Última actualización:</strong> ${esc(formatDate(vehicle.updatedAt || vehicle.updatedAtLocal))}</p>
-    <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+    <hr>
     <h3>Historial de esta patente (${movements.length})</h3>
     ${movements.length ? movements.map(h => `
       <div class="history-item">
-        <div class="history-item-top">${actionBadge(h.action)}<span class="muted" style="font-size:12px">${esc(formatDate(h.createdAt || h.createdAtLocal))}</span></div>
+        <strong>${esc(h.action)} · ${esc(formatDate(h.createdAt || h.createdAtLocal))}</strong>
         <p>${esc(h.detail || "")}</p>
       </div>
-    `).join("") : "<p class='muted'>No existen movimientos registrados.</p>"}
+    `).join("") : "<p>No existen movimientos registrados.</p>"}
   `;
 }
 
 $("lookupButton").addEventListener("click", lookup);
-$("lookupPlate").addEventListener("keydown", e => { if (e.key === "Enter") lookup(); });
+$("lookupPlate").addEventListener("keydown", event => {
+  if (event.key === "Enter") lookup();
+});
+
+/* EXPORTAR EXCEL */
 
 $("exportExcel").addEventListener("click", () => {
-  if (!vehicles.length) return notify("No hay unidades para exportar.", "error");
-  if (!window.XLSX) return notify("No se pudo cargar el módulo de Excel.", "error");
+  if (!vehicles.length) {
+    notify("No hay unidades para exportar.", "error");
+    return;
+  }
+
+  if (!window.XLSX) {
+    notify("No se pudo cargar el módulo de Excel.", "error");
+    return;
+  }
 
   const data = vehicles.map(v => ({
     "Patente": v.plate || v.id,
@@ -893,57 +948,114 @@ $("exportExcel").addEventListener("click", () => {
     "Observaciones": v.observations || "",
     "Última actualización": formatDate(v.updatedAt || v.updatedAtLocal)
   }));
+
   const worksheet = XLSX.utils.json_to_sheet(data);
-  worksheet["!cols"] = [{ wch:14 }, { wch:16 }, { wch:18 }, { wch:42 }, { wch:22 }];
   const workbook = XLSX.utils.book_new();
+
   XLSX.utils.book_append_sheet(workbook, worksheet, "Inventario");
-  XLSX.writeFile(workbook, "Inventario_SIXT_" + new Date().toISOString().slice(0,10) + ".xlsx");
+
+  XLSX.writeFile(
+    workbook,
+    "Inventario_SIXT_" + new Date().toISOString().slice(0,10) + ".xlsx"
+  );
 });
+
+/* EXPORTAR HISTORIAL CSV DEL DÍA */
 
 $("exportDaily").addEventListener("click", () => {
   const today = new Date().toLocaleDateString("en-CA");
-  const daily = history.filter(h => dateKey(historyDate(h)) === today);
-  if (!daily.length) return notify("No hay movimientos registrados para hoy.", "error");
+
+  const daily = history.filter(h =>
+    dateKey(historyDate(h)) === today
+  );
+
+  if (!daily.length) {
+    notify("No hay movimientos registrados para hoy.", "error");
+    return;
+  }
 
   const rows = [
     ["Fecha", "Patente", "Acción", "Detalle"],
-    ...daily.map(h => [formatDate(h.createdAt || h.createdAtLocal), h.plate || "", h.action || "", h.detail || ""])
+    ...daily.map(h => [
+      formatDate(h.createdAt || h.createdAtLocal),
+      h.plate || "",
+      h.action || "",
+      h.detail || ""
+    ])
   ];
-  const csv = rows.map(r => r.map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(";")).join("\r\n");
-  const blob = new Blob(["\uFEFF" + csv], { type:"text/csv;charset=utf-8;" });
+
+  const csv = rows.map(row =>
+    row.map(value =>
+      '"' + String(value ?? "").replace(/"/g, '""') + '"'
+    ).join(";")
+  ).join("\r\n");
+
+  const blob = new Blob(["\uFEFF" + csv], {
+    type: "text/csv;charset=utf-8;"
+  });
+
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
+
   link.href = url;
   link.download = "Historial_SIXT_" + today + ".csv";
   link.click();
+
   URL.revokeObjectURL(url);
 });
 
+/* PESTAÑAS */
+
 document.querySelectorAll(".tab").forEach(button => {
   button.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
-    document.querySelectorAll(".section").forEach(section => section.classList.remove("active"));
+    document.querySelectorAll(".tab").forEach(tab =>
+      tab.classList.remove("active")
+    );
+
+    document.querySelectorAll(".section").forEach(section =>
+      section.classList.remove("active")
+    );
+
     button.classList.add("active");
     $(button.dataset.tab).classList.add("active");
   });
 });
 
-onSnapshot(vehiclesCol, snap => {
-  vehicles = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+/* CONEXIÓN Y SINCRONIZACIÓN FIREBASE */
+
+onSnapshot(vehiclesCol, (snap) => {
+  vehicles = snap.docs.map(d => ({
+    id: d.id,
+    ...d.data()
+  }));
+
   vehiclesLoaded = true;
   checkReady();
   render();
-}, setError);
 
-onSnapshot(historyCol, snap => {
-  history = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+}, (error) => {
+  setError(error);
+});
+
+onSnapshot(historyCol, (snap) => {
+  history = snap.docs.map(d => ({
+    id: d.id,
+    ...d.data()
+  }));
+
   historyLoaded = true;
   checkReady();
   renderHistory();
-  if ($("lookupPlate").value) lookup();
-}, setError);
 
-setStatus("Firebase · Conectando");
+  if ($("lookupPlate").value) lookup();
+
+}, (error) => {
+  setError(error);
+});
+
+setStatus("FIREBASE · CONECTANDO");
+
 </script>
 </body>
 </html>
+```
