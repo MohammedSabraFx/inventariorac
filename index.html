@@ -38,7 +38,7 @@ button.tab.active { color:var(--ink); border-bottom-color:var(--orange); }
 .section.active { display:block; }
 
 .panel { background:var(--surface); border-radius:12px; padding:24px; margin-bottom:18px; }
-.stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); background:var(--ink); color:#fff; border-radius:12px; margin-bottom:18px; }
+.stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); background:var(--ink); color:#fff; border-radius:12px; margin-bottom:18px; }
 .stat { padding:16px 22px; }
 .stat + .stat { border-left:1px solid #393b3f; }
 .stat span { display:block; font-size:13px; color:#c3c6ca; }
@@ -95,7 +95,9 @@ footer { text-align:center; font-size:12px; color:var(--soft); padding:20px; }
 @media(max-width:700px) {
   .form-grid { grid-template-columns:1fr; }
   .panel { padding:16px; }
+  .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .stat { padding:12px; }
+  .stat:nth-child(3) { border-left:0; }
   .stat strong { display:block; font-size:34px; }
   .actions button[type] { flex:1; }
   /* la tabla pasa a tarjetas */
@@ -137,6 +139,7 @@ footer { text-align:center; font-size:12px; color:var(--soft); padding:20px; }
   <div class="stats">
     <div class="stat"><span>Total de unidades</span><strong id="totalVehicles">0</strong></div>
     <div class="stat"><span>Con llaves físicas</span><strong id="withKeys">0</strong></div>
+    <div class="stat"><span>Llaves faltantes</span><strong id="missingKeys">0</strong></div>
     <div class="stat"><span>Unidades para taller</span><strong id="workshopVehicles">0</strong></div>
   </div>
   <div class="panel">
@@ -390,6 +393,7 @@ function render() {
   const filtered = vehicles.filter(v => [v.plate, v.observations].join(" ").toLowerCase().includes(search));
   $("totalVehicles").textContent = vehicles.length;
   $("withKeys").textContent = vehicles.filter(v => v.keys === "Sí").length;
+  $("missingKeys").textContent = vehicles.filter(v => v.keys !== "Sí").length;
   $("workshopVehicles").textContent = vehicles.filter(v => v.workshop === "Sí").length;
   if (!filtered.length) {
     $("vehicleTable").innerHTML = `<tr><td colspan="6" class="empty">No hay unidades para mostrar.</td></tr>`;
@@ -430,7 +434,7 @@ function renderHistory() {
   const list = records.filter(r => r.date === day).sort(byPlate);
   $("dayList").innerHTML = days.map(d =>
     `<button type="button" class="small ${d === day ? "" : "light"}" data-day="${esc(d)}">${esc(showDay(d))}</button>`).join("");
-  $("daySummary").textContent = `${showDay(day)}: ${list.length} unidades, ${list.filter(v => v.keys === "Sí").length} con llaves, ${list.filter(v => v.workshop === "Sí").length} para taller`;
+  $("daySummary").textContent = `${showDay(day)}: ${list.length} unidades, ${list.filter(v => v.keys === "Sí").length} con llaves, ${list.filter(v => v.keys !== "Sí").length} llaves faltantes, ${list.filter(v => v.workshop === "Sí").length} para taller`;
   $("historyTable").innerHTML = list.map(v => `
     <tr>
       <td class="plate">${esc(v.plate)}</td>
@@ -483,6 +487,11 @@ function exportInventory(day) {
   }));
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(data), "Inventario");
+  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([
+    ["Fecha", showDay(day)],
+    ["Total de unidades", list.length],
+    ["Llaves faltantes", list.filter(v => v.keys !== "Sí").length]
+  ]), "Resumen");
   XLSX.writeFile(workbook, "Inventario_SIXT_" + day + ".xlsx");
 }
 $("exportExcel").addEventListener("click", () => exportInventory(currentDay));
