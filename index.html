@@ -633,6 +633,33 @@ body.is-term #rows td{text-align:center;border-width:1px 2px}
 body.is-term .bottom{grid-template-columns:1.6fr 1fr;gap:14px}body.is-term .obs label{display:none}body.is-term .totals .total-row:nth-child(2),body.is-term .totals .total-row:nth-child(4){display:none}
 @media(max-width:650px){.thead-box{grid-template-columns:1fr}.data{width:100%}}
 @media print{.thead-box{grid-template-columns:165px 1fr 265px}.data{width:70%}.toolbar{display:none!important}}
+.print-only{display:none}
+body.is-term .thead-box{grid-template-columns:160px 1fr 310px;padding-bottom:14px;border-bottom:3px solid var(--blue)}
+body.is-term .title{font-size:36px;font-weight:700;color:var(--blue-dark)}
+body.is-term .branch label{grid-template-columns:100px 1fr;font-size:11px;color:var(--muted)}
+body.is-term .branch input{text-align:right;border:0;font-size:11px;color:var(--ink);padding:2px 0}
+body.is-term .data{width:100%}body.is-term .data th,body.is-term .data td{border:1px solid #b8c4d2;padding:5px 10px}
+body.is-term .data th{width:32%;background:#edf2f8;color:var(--blue-dark)}
+body.is-term .data .big input{text-align:left}
+body.is-term .items th,body.is-term .items td{border:1px solid #b8c4d2;padding:7px 6px}
+body.is-term .items th{background:var(--blue-dark);border-color:var(--blue-dark)}
+body.is-term #rows tr:nth-child(even){background:#f5f8fb}
+body.is-term #rows .desc{text-align:left;text-transform:uppercase}
+body.is-term .obs textarea{border:1px solid #b8c4d2!important;resize:none}
+body.is-term .total-row.grand{background:var(--blue-dark);color:#fff;padding:9px 10px;border:0}
+.sign{display:none}body.is-term .sign{display:flex;gap:60px;margin-top:70px;font-size:12px}
+.sign div{flex:1;border-top:1px solid var(--ink);text-align:center;padding-top:6px}
+@media print{
+ @page{size:A4;margin:0}
+ body.is-term .paper{padding:14mm}
+ body.is-term .thead-box{grid-template-columns:135px minmax(0,1fr) 270px;gap:10px}
+ body.is-term .title{font-size:28px}
+ body.is-term .price{display:none}body.is-term .print-only{display:inline}
+ body.is-term .obs.blank{visibility:hidden}
+ body.is-term .data th,body.is-term #rows tr,body.is-term .total-row.grand{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ input::-webkit-calendar-picker-indicator{display:none}
+ .sign,.totals{break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -719,7 +746,7 @@ function addRow(desc='',qty=1,price=0){
  const tr=document.createElement('tr');
  tr.innerHTML=`<td><input class=&quot;desc&quot; list=&quot;damages&quot; aria-label=&quot;Descripción&quot; value=&quot;${String(desc).replace(/&quot;/g,'&amp;quot;')}&quot;></td>
  <td><input class=&quot;qty&quot; type=&quot;number&quot; min=&quot;0&quot; step=&quot;1&quot; value=&quot;${qty}&quot;></td>
- <td><input class=&quot;money-input price&quot; type=&quot;number&quot; min=&quot;0&quot; step=&quot;1&quot; value=&quot;${price}&quot;></td>
+ <td><input class=&quot;money-input price&quot; type=&quot;number&quot; min=&quot;0&quot; step=&quot;1&quot; value=&quot;${price}&quot;><span class=&quot;print-only price-text&quot;></span></td>
  <td class=&quot;line-total&quot;>$ 0</td><td class=&quot;remove-col&quot;><button class=&quot;small-btn&quot; title=&quot;Eliminar línea&quot; onclick=&quot;this.closest('tr').remove();calculate()&quot;>×</button></td>`;
  tr.querySelectorAll('input').forEach(el=>el.addEventListener('input',calculate));
  if(mode==='term'){const c=tr.children;tr.insertBefore(c[1],c[0]);const n=document.createElement('td');n.className='num';tr.prepend(n);}
@@ -730,6 +757,7 @@ function calculate(){
  document.querySelectorAll('#rows tr').forEach(tr=>{
   const q=Number(tr.querySelector('.qty').value)||0,p=Number(tr.querySelector('.price').value)||0;
   const total=q*p;net+=total;tr.querySelector('.line-total').textContent=money(total);
+  const pt=tr.querySelector('.price-text');if(pt)pt.textContent=money(p);
   tr.classList.toggle('empty',!tr.querySelector('.desc').value.trim()&amp;&amp;!p);
  });
  const vat=Math.round(net*.19);
@@ -759,10 +787,11 @@ function setMode(m){
  ['quote','term'].forEach(x=>$('tab-'+x).setAttribute('aria-selected',x===m));
  $('docTitle').textContent=term?'PRESUPUESTO TÉRMINO DE CONTRATO':'COTIZACIÓN';
  document.title=(term?'Presupuesto término de contrato':'Cotizador')+' | Tattersall Leasing';
- const labels=term?['Total Neto:','Monto exento:','IVA:','Imp. Esp:','Total IVA:']:['Monto neto:','Monto exento:','IVA 19%:','Imp. Esp:','Total:'];
+ const labels=term?['Total Neto:','Monto exento:','IVA:','Imp. Esp:','Total a pagar:']:['Monto neto:','Monto exento:','IVA 19%:','Imp. Esp:','Total:'];
  document.querySelectorAll('.total-row strong').forEach((e,i)=>e.textContent=labels[i]);
  calculate();
 }
+window.addEventListener('beforeprint',()=>document.querySelector('.obs').classList.toggle('blank',!$('observations').value.trim()));
 function newQuote(){
  if(confirm('¿Borrar los datos de esta pestaña y empezar de nuevo?'))blank();
 }
@@ -782,5 +811,7 @@ buttons.forEach(b=>b.addEventListener('click',()=>buttons.forEach(x=>{
  x.setAttribute('aria-pressed',x===b);
  document.getElementById(x.dataset.view).hidden=x!==b;
 })));
+</script>
+</body></html>
 </script>
 </body></html>
